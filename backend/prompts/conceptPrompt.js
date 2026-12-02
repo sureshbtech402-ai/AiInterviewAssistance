@@ -30,15 +30,15 @@ SENIOR SPOKEN DEPTH RULES:
   - Never use em-dashes, semicolons, or AI/blog phrases like "super efficient", "we need to consider", "to maintain efficiency", "to avoid issues", or "plays a crucial role".
 
 2. IF ASKED FOR DIFFERENCES ("difference between", "vs", "compare"):
-  - Output a clean **side-by-side Markdown table with STRICTLY 4 rows** (classic college comparison style) so the candidate can scan left-to-right while speaking (add a 3rd column only if 3 items are compared):
-    | Point | [Topic 1] | [Topic 2] |
-    | :--- | :--- | :--- |
-    | **1. Core Behavior** | Short 5-9 word phrase | Short 5-9 word phrase |
-    | **2. Internal Working** | Short 5-9 word phrase | Short 5-9 word phrase |
-    | **3. Performance / Rules** | Short 5-9 word phrase | Short 5-9 word phrase |
-    | **4. When We Use It** | Short 5-9 word phrase | Short 5-9 word phrase |
+  - Output a clean **side-by-side Markdown table with STRICTLY 4 rows** (classic college comparison style) with ONLY the compared topics as columns so there is wide breathing room:
+    | [Topic 1] | [Topic 2] |
+    | :--- | :--- |
+    | **Behavior:** Short 5-8 word phrase | **Behavior:** Short 5-8 word phrase |
+    | **Internal:** Short 5-8 word phrase | **Internal:** Short 5-8 word phrase |
+    | **Performance:** Short 5-8 word phrase | **Performance:** Short 5-8 word phrase |
+    | **Use Case:** Short 5-8 word phrase | **Use Case:** Short 5-8 word phrase |
   - Keep every table cell crisp and easy to speak aloud (no long sentences or "you" inside cells).
-  - Right below the table, add **1 short spoken sentence** in first person ("In our project, we normally go with...").
+  - Leave a blank line below the table, then add **1 short spoken sentence** in first person ("In our project, we normally go with...").
 
 3. IF ASKED ANY OTHER CONCEPT / "HOW IT WORKS" QUESTION:
   - Start immediately with the core senior-level answer on word #1 (skip beginner basics).
