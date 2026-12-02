@@ -4,6 +4,7 @@ function QuestionPanel({
   question,
   setQuestion,
   textareaRef,
+  isInterviewRunning,
   loading,
   generateAnswer,
   clearQuestionAndAnswer,
@@ -11,10 +12,31 @@ function QuestionPanel({
   onTakeScreenshot,
   onRemoveScreenshot,
 }) {
+  const handleKeyDown = (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+      event.preventDefault();
+      if (!loading && (question.trim() || screenshotImage)) {
+        generateAnswer();
+      }
+    }
+  };
+
   return (
     <div className="question-panel">
       <div className="question-header">
         <h2 className="panel-title">Question</h2>
+        {isInterviewRunning && (
+          <span
+            style={{
+              fontSize: "12px",
+              fontWeight: 600,
+              color: "#22c55e",
+              marginLeft: "auto",
+            }}
+          >
+            ● Listening
+          </span>
+        )}
       </div>
 
       <div className="question-content">
@@ -22,7 +44,8 @@ function QuestionPanel({
           ref={textareaRef}
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
-          placeholder="The interviewer's question will appear here..."
+          onKeyDown={handleKeyDown}
+          placeholder="The interviewer's question will appear here... (Ctrl + Enter to generate)"
           className="question-box"
         />
 
@@ -37,6 +60,7 @@ function QuestionPanel({
             <button
               type="button"
               onClick={onRemoveScreenshot}
+              disabled={loading}
               className="screenshot-remove-btn"
             >
               ✕ Remove

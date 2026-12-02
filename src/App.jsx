@@ -109,6 +109,23 @@ function App() {
     }, 4500);
   };
 
+  // Sync manual edits/typing in QuestionPanel with live transcript refs
+  const handleQuestionChange = (valueOrUpdater) => {
+    setQuestion((prev) => {
+      const nextValue =
+        typeof valueOrUpdater === "function"
+          ? valueOrUpdater(prev)
+          : valueOrUpdater;
+
+      const textValue = String(nextValue || "");
+      finalTranscriptRef.current = textValue;
+      interimTranscriptRef.current = "";
+      liveQuestionRef.current = textValue;
+      waitingForNextQuestionRef.current = false;
+      return textValue;
+    });
+  };
+
   const saveConversationTurn = (askedQuestion, generatedAnswer) => {
     const cleanQuestion = String(askedQuestion || "").trim();
     const cleanAnswer = String(generatedAnswer || "").trim();
@@ -190,10 +207,12 @@ function App() {
     setQuestion(completeQuestion);
 
     silenceTimerRef.current = setTimeout(() => {
+      const finalized =
+        finalTranscriptRef.current.trim() || liveQuestionRef.current.trim();
+      finalTranscriptRef.current = finalized;
       interimTranscriptRef.current = "";
-      const completedQuestion = finalTranscriptRef.current.trim();
-      liveQuestionRef.current = completedQuestion;
-      setQuestion(completedQuestion);
+      liveQuestionRef.current = finalized;
+      setQuestion(finalized);
     }, 4000);
   };
 
@@ -612,6 +631,7 @@ function App() {
       if (generatedIntro?.trim()) {
         saveConversationTurn(introQuestion, generatedIntro);
       }
+      waitingForNextQuestionRef.current = true;
     } catch (introError) {
       console.error("Self-intro generation failed:", introError);
       setAnswerData("Self-introduction generation failed. Please click Generate Answer.");
@@ -623,6 +643,7 @@ function App() {
   const clearQuestionAndAnswer = () => {
     clearTimeout(silenceTimerRef.current);
     questionLockedRef.current = false;
+    waitingForNextQuestionRef.current = false;
     ignoreStaleTranscriptRef.current = true;
 
     liveQuestionRef.current = "";
@@ -675,6 +696,15 @@ function App() {
       const base64Image = canvas.toDataURL("image/jpeg", 0.85);
       video.pause();
       video.srcObject = null;
+
+      // Clear previous already-answered question so it doesn't pollute the screenshot
+      if (waitingForNextQuestionRef.current) {
+        waitingForNextQuestionRef.current = false;
+        finalTranscriptRef.current = "";
+        interimTranscriptRef.current = "";
+        liveQuestionRef.current = "";
+        setQuestion("");
+      }
 
       setScreenshotImage(base64Image);
       showToast("Screenshot captured! 📸", "success");
@@ -794,7 +824,7 @@ function App() {
           <div className="main-layout">
             <QuestionPanel
               question={question}
-              setQuestion={setQuestion}
+              setQuestion={handleQuestionChange}
               textareaRef={textareaRef}
               isInterviewRunning={isInterviewRunning}
               stopInterviewMode={stopInterviewMode}

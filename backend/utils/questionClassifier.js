@@ -6,6 +6,23 @@ function normalizeQuestion(question = "") {
     .trim();
 }
 
+function getLatestQuestionSegment(rawQuestion = "") {
+  const cleaned = String(rawQuestion || "").trim();
+  if (!cleaned) return "";
+
+  // Split by sentence/line boundaries and take the latest 2 segments
+  const parts = cleaned
+    .split(/(?<=[?.!\n])\s+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  if (parts.length <= 2) {
+    return normalizeQuestion(cleaned);
+  }
+
+  return normalizeQuestion(parts.slice(-2).join(" "));
+}
+
 function containsAny(question, patterns = []) {
   return patterns.some((pattern) => {
     if (pattern.includes(" ") || pattern.includes("-")) {
@@ -17,14 +34,15 @@ function containsAny(question, patterns = []) {
 }
 
 export function classifyQuestion(question = "") {
-  const q = normalizeQuestion(question);
+  const fullQ = normalizeQuestion(question);
+  const latestQ = getLatestQuestionSegment(question) || fullQ;
 
-  if (!q) {
+  if (!fullQ) {
     return "CONCEPT";
   }
 
   // ==================================================
-  // 1. SELF INTRODUCTION
+  // 1. SELF INTRODUCTION (Check ONLY the latest question)
   // ==================================================
   const selfIntroPatterns = [
     "tell me about your self",
@@ -52,7 +70,7 @@ export function classifyQuestion(question = "") {
     "brief about yourself",
   ];
 
-  if (containsAny(q, selfIntroPatterns)) {
+  if (containsAny(latestQ, selfIntroPatterns)) {
     return "SELF_INTRO";
   }
 
@@ -78,7 +96,12 @@ export function classifyQuestion(question = "") {
     "create a function",
     "can you code",
     "could you code",
-    "can you write",
+    "can you write a program",
+    "can you write a method",
+    "can you write a function",
+    "can you write logic",
+    "can you write sql",
+    "can you write a query",
     "how you will write",
     "how will you write code",
     "coding question",
@@ -149,7 +172,7 @@ export function classifyQuestion(question = "") {
     "bash script",
   ];
 
-  if (containsAny(q, codingPatterns)) {
+  if (containsAny(latestQ, codingPatterns)) {
     return "CODING";
   }
 
@@ -170,6 +193,12 @@ export function classifyQuestion(question = "") {
     "resolve bugs",
     "fix bugs",
     "fixing bugs",
+    "defect resolution",
+    "bug resolution",
+    "challenging bug",
+    "challenging defect",
+    "difficult bug",
+    "complex defect",
     "production issue",
     "production bug",
     "production incident",
@@ -195,7 +224,7 @@ export function classifyQuestion(question = "") {
     "troubleshoot the issue",
   ];
 
-  if (containsAny(q, scenarioPatterns)) {
+  if (containsAny(latestQ, scenarioPatterns)) {
     return "SCENARIO";
   }
 
@@ -203,7 +232,6 @@ export function classifyQuestion(question = "") {
   // 4. ARCHITECTURE / SYSTEM DESIGN / FROM SCRATCH SETUP
   // ==================================================
   const architecturePatterns = [
-    // "From Scratch" & Step-by-Step setup triggers
     "from scratch",
     "step by step setup",
     "step by step architecture",
@@ -219,8 +247,6 @@ export function classifyQuestion(question = "") {
     "how do you setup",
     "how do you set up",
     "how to develop from scratch",
-
-    // System Design & Architecture
     "system design",
     "high level design",
     "low level design",
@@ -250,7 +276,7 @@ export function classifyQuestion(question = "") {
     "how would you design",
   ];
 
-  if (containsAny(q, architecturePatterns)) {
+  if (containsAny(latestQ, architecturePatterns)) {
     return "ARCHITECTURE";
   }
 
@@ -269,6 +295,9 @@ export function classifyQuestion(question = "") {
     "current project",
     "describe your project",
     "walk me through your project",
+    "in your project",
+    "in your current project",
+    "in your team",
     "tech stack in your project",
     "roles and responsibilities",
     "your responsibilities",
@@ -277,6 +306,7 @@ export function classifyQuestion(question = "") {
     "what do you do in your project",
     "what exactly do you do",
     "what is your contribution",
+    "contribution to deployment",
     "daily work",
     "daily basis",
     "day to day work",
@@ -286,9 +316,20 @@ export function classifyQuestion(question = "") {
     "what do you do daily",
     "what is your daily work",
     "what are you working on",
+    "development methodology",
+    "agile methodology",
+    "deployment process",
+    "ci cd pipeline",
+    "cicd pipeline",
+    "inv and ter",
+    "client service",
+    "inv service",
+    "mainframe integration",
+    "legacy parity",
+    "parity with legacy",
   ];
 
-  if (containsAny(q, projectPatterns)) {
+  if (containsAny(latestQ, projectPatterns)) {
     return "PROJECT";
   }
 

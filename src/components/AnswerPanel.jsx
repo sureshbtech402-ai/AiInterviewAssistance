@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import "../styles/answerPanel.css";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -8,6 +8,7 @@ import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 function AnswerPanel({ answerData, loading, onDownloadReport, qaCount = 0 }) {
   const answerBodyRef = useRef(null);
   const previousAnswerRef = useRef("");
+  const [copied, setCopied] = useState(false);
 
   const answerText = typeof answerData === "string" ? answerData : "";
   const hasAnswer = answerText.trim().length > 0;
@@ -16,9 +17,9 @@ function AnswerPanel({ answerData, loading, onDownloadReport, qaCount = 0 }) {
     const previousAnswer = previousAnswerRef.current;
 
     const isNewAnswer =
-      answerText &&
-      answerText !== previousAnswer &&
-      !answerText.startsWith(previousAnswer);
+      !answerText ||
+      previousAnswer === "" ||
+      (answerText !== previousAnswer && !answerText.startsWith(previousAnswer));
 
     if (isNewAnswer) {
       requestAnimationFrame(() => {
@@ -72,6 +73,8 @@ function AnswerPanel({ answerData, loading, onDownloadReport, qaCount = 0 }) {
 
   const copyAnswer = () => {
     navigator.clipboard.writeText(answerText || "");
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
   };
 
   return (
@@ -221,7 +224,7 @@ function AnswerPanel({ answerData, loading, onDownloadReport, qaCount = 0 }) {
               className="copy-btn"
               onClick={copyAnswer}
             >
-              📋 Copy
+              {copied ? "✓ Copied" : "📋 Copy"}
             </button>
           )}
         </div>

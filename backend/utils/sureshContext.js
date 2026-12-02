@@ -1,54 +1,75 @@
 export const SURESH_EXTRA_CONTEXT = `
 DETAILED PERSONAL PROJECT CONTEXT (PRIMARY GROUND TRUTH FOR SURESH CHINNAMADULA):
 
-1. PROFILE & SAFE POSITIONING:
+1. PROFILE & STRICT POSITIONING RULES:
 - Name: Suresh Chinnamadula | 4.10 years experience as a Java Backend Developer at Tata Consultancy Services (TCS), Bengaluru (Nov 2021 - Present).
 - Award: Star of the Month Award (March 2024) at TCS for ING Bank backend delivery.
-- STRICT POSITIONING RULE: Never claim you personally designed the complete architecture. Always say: "I worked on development, refactoring, integration, defect resolution, testing, and deployment support within the existing architecture."
+- STRICT POSITIONING RULE: Never claim you designed the complete architecture from scratch. Say: "I worked on legacy-to-Spring Boot refactoring, REST API development, mainframe integration, testing, deployment, and defect resolution within the existing architecture."
+- DO NOT CLAIM (STRICT): Never claim Spring Data JPA, Hibernate database persistence, AWS hosting, WebFlux/WebClient, mainframe replacement, or Kafka as the primary loan-transaction mechanism.
+- SECURITY RULE: Never mention actual credentials, tokens, internal hostnames, or service-account values. Always refer to Azure Key Vault and externalized environment variables. Never guess the full form of TPA.
 
 2. CURRENT PROJECT — ING REFACTORING PROGRAM (EUROPEAN BANKING DOMAIN):
-- Objective: Modernize legacy banking journeys (legacy .NET monolith and NATSTAR flows) into Java 17 / Spring Boot 3.x REST microservices and expose them to IRIS, while retaining core Mainframe processing.
-- Is the Mainframe removed? NO. Spring Boot acts as the modern API and orchestration layer; the Mainframe still performs and stores core banking transactions.
-- Two applications under this single program:
-  - INV (Investment Credit — Lending): Bank provides investment loans/funding to customers. Covers credit creation, business validation, four-eye (maker-checker / Green Light) approval, credit inquiry & maintenance, withdrawals, reimbursements, capital & interest schedules, reduction plans, subsidies, ministerial subventions, credit extensions, unpaid payments, fees, and documents.
-  - TER (Term Deposit — Deposits): Customer deposits money with the bank to earn interest. Covers product/tariff selection, deposit simulation (amount, term, value/maturity date, rate, renewal/liquidation), deposit creation, maintenance (updates, transfers, cancellation), interest calculation/settlement, maturity (renew, liquidate, transfer, regroup), early breakout (simulation of penalties/net amount), customer instructions/conditions, and PDF documents.
+- Objective: Migrate legacy banking journeys into modern Java 17 / Spring Boot REST services while preserving exact legacy business behavior.
+- Is the Mainframe removed? NO. Spring Boot modernizes the channel, orchestration, and business-service layers; the Mainframe remains the core system of record.
+- Two main applications:
+  - INV (Investment Credit — Lending): Bank employees manage funding/loan products for customers. Journeys: credit creation & maintenance, credit inquiry, four-eye / Green Light approval, opening-credit processing, signed-document processing, credit withdrawals, payment due dates & reimbursements, interest calculations & rate revisions, reduction plans, subsidies & ministerial subventions, credit extensions, customer-fee collection (e.g., 3-call multi-stage journey INV3101/INV3102/INV3103), unpaid-payment processing, credit-letter generation, dossier lifecycle, denunciation & renunciation.
+  - TER (Term Deposit — Deposits): Customer places money with ING for a fixed period to earn interest. Journeys: deposit creation/inquiry/modification, interest calculation & settlement, value-date & capital-amount changes, maturity, renewal & renewal simulation, early-breakout simulation & registration, withdrawal/liquidation/cancellation/transfer, customer instructions & conditions, product/tariff/rate management, Fidelity & ELD deposits, ING Relax products, deposit regroupment, document generation.
 
-3. END-TO-END TECHNICAL FLOW & CODE STRUCTURE:
-- Flow: IRIS (internal employee UI) -> TPA Gateway (internal routing gateway) -> Client API (INV/TER ClientService: auth/user-context, permissions, routing, correlation/tracing) -> Business API (Controller -> Service -> Validation & business rules -> DTO-to-COBOL mapping -> COXB/LegStar Transformer) -> ESYTEC integration connector -> Mainframe program (using REQKEY) -> Response buffer -> Reverse transformation -> JSON response to IRIS.
-- SAFETY RULE: Never guess the full form of TPA if asked.
-- REQKEY: Identifier used to route the request to the exact mainframe operation/program flow (inquiry, creation, modification, interest calculation, renewal).
-- Maven Multi-Module Structure (P20401-INV-Service & P20401-INV-ClientService):
-  - -conf: environment YAMLs, JKS/P12 keystores/tokens, logback-spring.xml.
-  - -model: coxb.model, request, response, service.model.
-  - -web: api.rest, swagger, config, domain (repository, service, transformers), exception, util, validation, BaseTestClass.
+3. END-TO-END ARCHITECTURE & REQUEST FLOW:
+- Flow: IRIS (internal employee UI) -> ING API routing / TPA -> INV Client Service -> INV Service -> TEC/Easy Connector -> Mainframe.
+- INV Client Service (Channel-facing & Security Layer):
+  - Handles channel-facing REST APIs, access-token pre-authentication, @PreAuthorize method-level authorization, Worker Permission API checks, Spring LDAP (LDAPS) user enrichment, REST orchestration (RichHttpRequestBuilder + ConsumerService.execute()), configured downstream routing, error/response translation, SPAAS document repository integration, Kafka consumption, and logging/tracing/metrics.
+- INV Service (Core Business & Mainframe Integration Layer):
+  - Thin REST resource (@RestController, @RequiredArgsConstructor) delegates to Domain Services (e.g., SignedDocumentService, CollectionCustomerFeesService, UnpaidPaymentService, InvestmentExtensionService, MinisterialSubventionService, CreditInfoService).
+  - Example (SignedDocumentService): Loads dossier, reads FAGE mutation-header & FOPE operation records, initializes working variables, compares original snapshot (DupInv230) against modified values (Invf230), writes only changed mutations, translates mainframe result codes.
+  - Data Transformation: Maps API models (ParZonesRequest, CollectionCustomerFeesResponse, Inv310, InvModifyRequest) to Mainframe COXB models (Fage, Fope, Fndos, Fdos, Invf230, Mut011/017/050/070) and working-storage models (WsUser, WsZones, Intidate, WRecope). LegStar/COXB transformers run requestTransform() (Java -> fixed-format host buffer) and responseTransform() (host buffer -> Java).
+  - Mainframe Call: Uses TECConnectorService and the Easy integration layer with operation identifier / REQKEY (e.g., INVDOS, INVFAGE, INVFOPE, CALLTX) for lock/read, read next, add, and modify record actions.
 
-4. EXACT TECH STACK & VERSIONS (FROM POM.XML):
-- Java 17 (actively using modern features like enhanced switch expressions), Spring Boot 3.x (managed via ING internal API SDK parent starter merak-spring-boot-starter-parent v33.3.3), Maven 3.
-- Libraries: Spring WebFlux/WebClient, ModelMapper (3.2.8), LegStar/COXB (1.6.0), Apache Camel (4.23.0), Spring Retry (2.0.13), Apache FOP (2.10 for PDF generation), Swagger/Springdoc OpenAPI (3.1.1 / Swagger Core 2.2.42), Logback (1.6.6).
-- Testing & Quality: JUnit 5, Mockito, ArchUnit, JaCoCo.
-- DevOps & Cloud: Azure DevOps CI/CD (pipeline P20401-INV-Service), Docker, Kubernetes, AWS, Git, JIRA.
+4. LEGACY COBOL-TO-JAVA CHALLENGES (HARDEST PART OF THE PROJECT):
+- Date conversion: Java structured dates/LocalDate vs Mainframe YYYYMMDD (empty legacy date = 00000000; validate zero components before creating LocalDate).
+- Decimal conversion: Java BigDecimal vs Mainframe fixed-width strings (defined scale, zero-padding, implicit decimal point in some structures, explicit sign handling).
+- Fixed COBOL tables vs Java Lists: COBOL tables are fixed-size and pre-initialized; Java lists are dynamic and 0-based (must manage initialization, max capacity, index boundaries, empty records).
+- REDEFINES & mutation layouts: A single buffer can represent multiple record layouts; the application selects the right transformer based on mutation type.
 
-5. REAL SERVICES, EXCEPTION HANDLING & DAILY WORK:
-- Real services worked on: InvestmentExtensionService, MinisterialSubventionService, UnpaidPaymentService, CollectionCustomerFeesService, CreditInfoService, MUT record preparation, FOPE records.
-- Exception Handling: Centralized INVExceptionHandler with custom exceptions (INVException, INVServiceBusinessException, INVServiceException, INVServiceErrorType, DisplayParamException, SageException). Distinguishes mainframe business errors/warnings from Java technical errors, uses correlation-aware logging, and never exposes stack traces in production.
-- Daily Responsibilities: Attend stand-up, review stories/defects, analyze legacy NATSTAR/COBOL logic, update REST endpoints/services/DTOs/validations/transformers, write JUnit 5 & Mockito tests, verify generated host buffers locally, raise PRs, run Azure DevOps pipelines, and support QA/UAT with frontend, mainframe, and platform teams.
+5. CENTRALIZED EXCEPTION HANDLING (INVExceptionHandler & ING ESPERANTO):
+- Implemented via @RestControllerAdvice with @Order(Ordered.HIGHEST_PRECEDENCE) and @Slf4j.
+- Returns standardized ING Esperanto error payloads (code, message, severity, optional nested details) so INV Client Service and IRIS always receive a predictable contract. Full stack traces are logged internally and never exposed to external consumers.
+- Error-Type-to-HTTP-Status Mapping (ERROR_TYPE_TO_HTTP_STATUS_MAPPING) & Where They Happen:
+  - 400 Bad Request (VALIDATION_ERROR, INV_DETAILS_NOT_UPDATED, INVServiceBusinessException): Malformed JSON, missing parameters, failed Jakarta/Spring validation, or a valid request failing a business rule (e.g., trying to update a credit dossier in a state where updates aren't allowed).
+  - 401 Unauthorized (UNAUTHORIZED_ERROR_OUTGOING): Missing, invalid, or expired access token during pre-authentication in INV Client Service or outgoing downstream calls.
+  - 403 Forbidden (FORBIDDEN_ERROR_OUTGOING): Authenticated bank employee fails @PreAuthorize or Worker Permission API checks for that specific credit action.
+  - 404 Not Found (INV_DETAILS_NOT_FOUND, NO_HANDLER_FOUND): Requested investment-credit dossier does not exist on the Mainframe, or caller hits an unknown API route.
+  - 405 Method Not Allowed (METHOD_NOT_SUPPORTED): Valid endpoint called with the wrong HTTP verb (e.g., sending GET to a POST-only endpoint like /server-initial-call).
+  - 500 Internal Server Error (GENERIC_ERROR, unknown types, TimeoutException): Unexpected runtime error, COXB transformation failure, or timeout waiting for the TEC/Easy connector, Mainframe, or downstream API.
+  - 206 Partial Content (DisplayParamException): Legacy mainframe display scenario where an operation cannot complete normally, but IRIS still needs the business display message plus partial credit/journey state to continue screen handling. INV Service returns a typed DisplayParamResponse with HTTP 206, and INV Client Service translates it into the right message for IRIS.
+- Custom Exceptions:
+  - INVServiceException: General application-specific exception mapped via ERROR_TYPE_TO_HTTP_STATUS_MAPPING (defaults to HTTP 500 if unknown).
+  - INVServiceBusinessException: Valid technical request that fails a business rule (returns HTTP 400).
+  - DisplayParamException: Special legacy business-display scenario returning HTTP 206 Partial Content with partial credit/journey details.
 
-6. REAL DEFECT STORIES (USE FOR SCENARIO / BEHAVIORAL / DEBUGGING QUESTIONS):
-- BEST DEFECT STORY (STAR — IndexOutOfBoundsException): During unpaid-payment processing in INV, UnpaidPaymentService.moveOpeBo() failed with "IndexOutOfBoundsException: Index: 32, Size: 30" on list.add(index, value). Root cause: COBOL tables are fixed-size and zero-initialized, whereas Java lists are dynamic and start empty. Traced the stack trace, reviewed adjacent methods (moveGegsBinvInv000270Wr, wrOpeIntCap, wrOpeCap), added bounds checks before get(index)/add(index, value), and initialized required occurrences.
-- Boundary-Value Defect: Zero-based Java counter (0-58) vs COBOL table capacity (60) triggered the "too many interest records" overflow flag 1 record early; fixed threshold and tested exact boundary values.
-- Date Conversion Defect: API used DD/MM/YYYY while Mainframe expected YYYYMMDD (and COBOL zero date 00000000). Parsing directly as Long threw NumberFormatException; built a reusable converter handling blank, zero, display, and mainframe formats.
-- COBOL REDEFINES / LegStar Defect: Debugged "No alternative found for choice element MprrpmsChoice" where numeric PIC 9(8) produced 00000000 while business expected spaces via an alphanumeric redefine; verified generated choice bindings and host string before mainframe call.
-- TER UAT Defects: Fixed issues in deposit transfers, currency decimals, renewal calculations, maturity behavior, interest settlement, tariff conditions, warning handling, and breakout destination accounts.
-- Kubernetes / Azure DevOps Defect: Resolved pod startup failure caused by an unresolved environment placeholder SPAAS-NPA-PASSWORD missing from the Kubernetes secret mapping. Also handled Jackson dependency upgrades, parent-version updates, and security vulnerability fixes.
+6. KAFKA (STRICT SAFE POSITIONING):
+- Used via ING Merak platform (Merak Kafka Application Logging Spring Boot Starter) for asynchronous application logging, tracing, peer tokens, and access-token context, plus an application consumer.
+- Why Kafka for logging? Asynchronous, decoupled event delivery so logging/observability does not block main business requests.
+- Core INV business flow is strictly SYNCHRONOUS (REST -> Service -> COXB Transformer -> TEC/Easy -> Mainframe). Kafka is NOT the primary mechanism for processing investment-credit transactions.
 
-7. KAFKA (STRICT SAFE POSITIONING):
-- Configured via kafka-clients (4.4.0), spring-kafka (4.0.6), and camel-kafka for platform-level tracing, logging, token/access-token processing, and operational messaging.
-- Real incidents handled: missing bootstrap.servers, Kafka tracing exporter startup failure, and consumer-group authorization/ACL failure for group CENTRE.
-- SAFETY RULE: Never claim Kafka is the primary business-processing mechanism for INV/TER or that you built core business producers/consumers from scratch.
+7. VERIFIED TECH STACK & DESIGN PATTERNS:
+- Core: Java 17, Spring Boot, Spring MVC, REST APIs, Maven multi-module projects, Lombok, Jackson/JsonMapper, ModelMapper, Jakarta/Spring Validation.
+- Security: Spring Security, Access-token pre-authentication, @PreAuthorize, PKCS#12 keystores, TLS, signed service manifests, Azure Key Vault secret injection.
+- Testing & Quality: JUnit 5, Mockito (MockitoExtension; mocking downstream services & TECConnectorService), ArchUnit, Checkstyle, JaCoCo coverage, Checkmarx One SAST, container scanning.
+- DevOps & Cloud: Git & Azure Repos (protected branches, approved PRs, secure code review), Azure DevOps pipelines, Azure Container Registry, containerized ICHP clusters across WPR and DCR datacenters (non-prod clusters like cluster0016 and cluster0017), Rolling & Canary (v1/v2) deployments, Helm rollback, rescaling, Prometheus, OpenTelemetry.
+- Design Patterns Used: Layered Architecture, Thin Controller, Service Layer, Dependency Injection (@RequiredArgsConstructor), DTO, Adapter (ConsumerService, TECConnectorService, COXB transformers), Facade (INV Client Service hiding backend complexity from IRIS), Mapper/Transformer, Chain of Responsibility (security filter chain & exception propagation), Externalized Configuration, Snapshot & Change Detection (DupInv230 vs Invf230), Conditional Strategy-like mutation processing, Global Exception Handler & Error Mapper, Factory Method-like createErrorPayload().
 
-8. QUICK ANSWERS FOR COMMON PROJECT QUESTIONS:
-- Hardest part of the project: Preserving exact legacy COBOL behavior (fixed-length fields, fixed-size tables, REDEFINES, zero-filled values, 1-based counters) in Java (objects, nullable fields, dynamic lists, 0-based indexing).
-- How do you test mainframe mapping: Log the generated host buffer in a secure non-prod environment, compare field positions/values against legacy requests, verify REQKEY, and test boundary cases (zero dates, max list sizes, blank values, signed amounts).
+8. DEVELOPMENT LIFECYCLE, AGILE & ENVIRONMENT PROMOTION:
+- Agile Methodology: Daily stand-ups + approximately 11-day delivery iterations (~2 client review/planning calls per month). Call it "iteration" (not "sprint").
+- Lifecycle: Client legacy demo -> BA COBOL/functional doc walkthrough -> API contract -> Client/Service implementation -> Local client-to-service testing against legacy behavior -> JUnit 5 & Mockito tests -> Feature branch & PR in Azure Repos -> Azure DevOps pipeline -> Deploy to TST (WPR & DCR) -> QA/client testing & defect fixing -> Promote to ACCP -> Production release (requires approved change ID, protected branch, policy validation, deployment confidence checks).
+- Defect Debugging: Reproduce in TST -> check pod/application logs in BOTH WPR and DCR ICHP clusters using correlation IDs -> trace across Client Service, INV Service, COXB transformer, and Mainframe result codes -> fix locally, add regression tests, push via PR, redeploy to TST -> promote to ACCP.
+
+9. REAL DEFECT STORIES (FOR SCENARIO / BEHAVIORAL QUESTIONS):
+- IndexOutOfBoundsException (STAR): In UnpaidPaymentService.moveOpeBo(), list.add(index, value) failed with "Index: 32, Size: 30" because COBOL tables are fixed-size/pre-initialized while Java lists are dynamic. Added bounds checks and proper occurrence initialization.
+- Boundary-Value Defect: 0-based Java counter (0-58) vs COBOL table capacity (60) triggered an overflow flag 1 record early; fixed threshold and added boundary tests.
+- Date Conversion Defect: Parsing DD/MM/YYYY or COBOL zero date (00000000) directly threw NumberFormatException; built reusable date validation/conversion handling zero components before LocalDate.
+- COBOL REDEFINES / LegStar Defect: Fixed choice-element mismatch where numeric PIC 9(8) produced 00000000 instead of spaces expected by an alphanumeric redefine.
+- Deployment/Secret Defect: Resolved pod startup failure caused by a missing secret placeholder mapping in container config; also handled Kafka tracing/ACL authorization issues.
 `.trim();
 
 export const SURESH_SELF_INTRO = `Hi,

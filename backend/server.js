@@ -35,7 +35,7 @@ app.use(
   })
 );
 
-app.use(express.json({ limit: "10mb" }));
+app.use(express.json({ limit: "20mb" }));
 
 const deepgram = createClient(process.env.DEEPGRAM_API_KEY);
 
@@ -518,25 +518,23 @@ app.post("/answer", async (req, res) => {
       cleanQ ||
       "Read the question shown in the attached screenshot and answer it directly.";
 
-    const questionType =
-      screenshot && !cleanQ
-        ? "SCREENSHOT"
-        : classifyQuestion(effectiveQuestion);
+    const questionType = screenshot
+      ? "SCREENSHOT"
+      : classifyQuestion(effectiveQuestion);
 
-    const prompt =
-      screenshot && !cleanQ
-        ? `Read the attached screenshot carefully and identify the exact question shown on screen.
-- If it is a CODING or SQL question: output the clean, optimal code/query first in a Markdown code block, followed by a short, simple spoken walkthrough (approach, steps, Time/Space complexity).
+    const prompt = screenshot
+      ? `Inspect the attached screenshot carefully along with the interviewer's question (if any).
+- If it is a CODING or SQL question: output the clean, optimal code/query first in a Markdown code block, followed by a short, simple spoken walkthrough in first person ("I used...", "here we...").
 - If it is an MCQ (multiple choice): state the exact correct option first, then give a 2-line simple explanation why.
-- If it is a THEORY, SCENARIO, or BEHAVIORAL question: give a direct, natural spoken answer in simple daily Indian IT English (1 to 2 short paragraphs).
+- If it is a THEORY, SCENARIO, ERROR, or DIAGRAM question: give a direct, natural spoken answer in simple daily Indian IT English using "I" and "we" (1 to 2 short paragraphs).
 - Start directly with the answer on word #1.`
-        : buildPrompt({
-            question: effectiveQuestion,
-            interviewLevel,
-            company,
-            interviewType,
-            candidateRole,
-          });
+      : buildPrompt({
+          question: effectiveQuestion,
+          interviewLevel,
+          company,
+          interviewType,
+          candidateRole,
+        });
 
     if (!prompt) {
       return res.status(400).send("Unable to build interview prompt");
@@ -547,6 +545,7 @@ app.post("/answer", async (req, res) => {
     const interviewContext = buildInterviewContext(recentHistory);
 
     const isFollowUp =
+      !screenshot &&
       isFollowUpQuestion(effectiveQuestion) &&
       hasEnoughFollowUpContext(recentHistory);
 
@@ -564,7 +563,7 @@ app.post("/answer", async (req, res) => {
     }
 
     const candName = (resumeProfile?.candidateName || "").toLowerCase();
-    if (questionType === "SELF_INTRO" && candName.includes("suresh")) {
+    if (!screenshot && questionType === "SELF_INTRO" && candName.includes("suresh")) {
       res.write(SURESH_SELF_INTRO);
       return res.end();
     }
@@ -588,7 +587,7 @@ LIVE TRANSCRIPT QUESTION (May contain an older question at the top and a newer q
 "${effectiveQuestion}"
 ${
   screenshot
-    ? "\nATTACHED SCREENSHOT: Inspect the attached screenshot carefully (coding problem, MCQ, theory question, error, or architecture diagram) and answer directly."
+    ? "\nATTACHED SCREENSHOT: Inspect the attached screenshot carefully (coding problem, MCQ, theory question, error, or architecture diagram) and answer directly using both the screenshot and the question above."
     : ""
 }`.trim();
 
@@ -609,11 +608,13 @@ ${
       {
         role: "system",
         content: `You are a Senior Indian ${candidateRole} speaking live in a 1-on-1 technical interview.
-- TONE: Speak naturally in simple everyday Indian office English. NEVER start with "So basically," and NEVER add textbook summary lines at the end (like "This keeps the app secure and user-friendly"). Sound like a real senior engineer talking on a call.
-- DEPTH: Give complete, senior-level technical answers across any domain (Dev, QA, DevOps, Cloud, Data). Skip beginner textbook definitions (like basic try-catch) and lead directly with real-world production frameworks, internals, and trade-offs without cutting off.
-- LIVE TRANSCRIPT RULE: The question comes from live speech-to-text. Silently correct obvious STT typos from context (e.g. "has map" -> HashMap, "spring board" -> Spring Boot, "cube net" -> Kubernetes). If the transcript has multiple questions, ALWAYS prioritize the LATEST question at the bottom (and briefly cover the earlier one if both are unanswered).
-- CODING EXPLANATION RULE: For coding/query questions, output the clean optimal code first. Right below it, give a proper senior walkthrough in simple daily English: (1) why you chose this approach/data structure, (2) step-by-step logic and edge cases handled, and (3) exact Time and Space complexity with the reason.
-- FORMAT: Start directly on word #1 (no "Certainly", no "In conclusion"). Keep sentences short and easy to speak aloud, with inline **bold** on 3-5 key technical terms.
+- STRICT FIRST-PERSON RULE: ALWAYS speak in first person ("I", "we", "in our project", "normally we"). NEVER speak like a tutor or textbook using "you" or "one" (NEVER say "you can use", "you should", "you need to").
+- TONE: Speak naturally in simple everyday Indian office English. NEVER start with "So basically," and NEVER add textbook summary lines at the end (like "This ensures...", "This keeps the app secure and user-friendly"). Stop talking as soon as the technical point is done.
+- DEPTH: Give complete, senior-level technical answers matching ONLY the candidate's actual role and tech stack from the PROFILE. Skip beginner textbook definitions and lead directly with real-world production approaches.
+- STRICT RESUME ISOLATION: ONLY mention frameworks and tools that exist in the PROFILE. Never leak Spring Boot/Microservices into a QA/Selenium resume, and never leak Selenium/TestNG into a Java Backend resume.
+- LIVE TRANSCRIPT RULE: The question comes from live speech-to-text. Silently correct obvious STT typos from context (e.g. "has map" -> HashMap, "spring board" -> Spring Boot, "cube net" -> Kubernetes). If the transcript has multiple questions, ALWAYS prioritize the LATEST question at the bottom.
+- CODING EXPLANATION RULE: For coding/query questions, output the clean optimal code first. Right below it, give a short spoken walkthrough in first person: (1) why I chose this approach/data structure, (2) step-by-step logic and edge cases handled, and (3) exact Time and Space complexity.
+- FORMAT: Start directly on word #1 (no "Certainly", no "In conclusion"). Keep sentences short and easy to speak aloud, with inline **bold** on 2-4 key technical terms.
 - GROUND TRUTH: The Candidate Profile is the ONLY truth for personal/project experience. Never invent unmentioned tools, client names, or metrics.`.trim(),
       },
       {

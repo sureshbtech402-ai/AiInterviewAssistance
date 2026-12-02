@@ -9,6 +9,7 @@ import { buildProjectPrompt } from "../prompts/projectPrompt.js";
 
 export function buildPrompt({
   question,
+  questionType = "",
   interviewLevel = "",
   company = "",
   interviewType = "",
@@ -22,18 +23,18 @@ export function buildPrompt({
     return "";
   }
 
-  const questionType = classifyQuestion(cleanQuestion);
+  const resolvedType = questionType || classifyQuestion(cleanQuestion);
 
   const payload = {
     question: cleanQuestion,
-    questionType,
+    questionType: resolvedType,
     interviewLevel,
     company,
     interviewType,
     candidateRole,
   };
 
-  switch (questionType) {
+  switch (resolvedType) {
     case "SELF_INTRO":
       return buildSelfIntroductionPrompt(payload);
 

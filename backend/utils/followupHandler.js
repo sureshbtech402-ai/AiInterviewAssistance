@@ -5,8 +5,21 @@
 function normalizeQuestion(question = "") {
   return String(question || "")
     .toLowerCase()
+    .replace(/['’]s\b/g, " is")
+    .replace(/['’]re\b/g, " are")
+    .replace(/['’]ve\b/g, " have")
+    .replace(/n['’]t\b/g, " not")
     .replace(/[^\w\s-]/g, " ")
     .replace(/\s+/g, " ")
+    .trim();
+}
+
+function stripLeadingFillers(normalized = "") {
+  return normalized
+    .replace(
+      /^(okay|ok|alright|all right|got it|fine|right|sure|yeah|yes|hmm|so|and)\s+/g,
+      ""
+    )
     .trim();
 }
 
@@ -48,6 +61,10 @@ const SHORT_FOLLOW_UPS = new Set([
   "why do we use that",
   "how to handle that",
   "what happens internally",
+  "which one is better",
+  "which one do you prefer",
+  "difference between them",
+  "compare both",
 ]);
 
 const FOLLOW_UP_PATTERNS = [
@@ -68,19 +85,38 @@ const FOLLOW_UP_PATTERNS = [
   "what do you mean by",
   "can you explain that",
   "can you elaborate on",
+  "elaborate on",
+  "walk me through",
   "in that case",
   "for example",
   "how it handles",
+  "how does it handle",
   "what happens if",
+  "what happens when",
   "how does it work internally",
   "why we need that",
+  "why do we need it",
   "any issue with that",
+  "any drawbacks",
+  "what are the drawbacks",
   "can you explain with code",
+  "write code for",
   "can you optimize",
+  "where did you use",
+  "did you use",
+  "have you used",
+  "how do you test",
+  "how did you fix",
+  "how did you handle",
+  "difference between them",
+  "which one is better",
 ];
 
+const CONTEXT_PRONOUN_REGEX = /\b(it|this|that|them|those|both)\b/;
+
 export function isFollowUpQuestion(question = "") {
-  const q = normalizeQuestion(question);
+  const rawNormalized = normalizeQuestion(question);
+  const q = stripLeadingFillers(rawNormalized);
 
   if (!q) {
     return false;
@@ -90,13 +126,25 @@ export function isFollowUpQuestion(question = "") {
     return true;
   }
 
-  return FOLLOW_UP_PATTERNS.some(
+  const matchesPattern = FOLLOW_UP_PATTERNS.some(
     (pattern) =>
       q === pattern ||
       q.startsWith(`${pattern} `) ||
       q.includes(` ${pattern} `) ||
       q.endsWith(` ${pattern}`)
   );
+
+  if (matchesPattern) {
+    return true;
+  }
+
+  // Short questions (<= 8 words) referring back with pronouns like "it", "this", "that", "them"
+  const words = q.split(" ");
+  if (words.length <= 8 && CONTEXT_PRONOUN_REGEX.test(q)) {
+    return true;
+  }
+
+  return false;
 }
 
 // ==================================================
