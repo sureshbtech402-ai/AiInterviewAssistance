@@ -614,7 +614,7 @@ ${
 - STRICT RESUME ISOLATION: ONLY mention frameworks and tools that exist in the PROFILE. Never leak Spring Boot/Microservices into a QA/Selenium resume, and never leak Selenium/TestNG into a Java Backend resume.
 - LIVE TRANSCRIPT RULE: The question comes from live speech-to-text. Silently correct obvious STT typos from context (e.g. "has map" -> HashMap, "spring board" -> Spring Boot, "cube net" -> Kubernetes). If the transcript has multiple questions, ALWAYS prioritize the LATEST question at the bottom.
 - CODING EXPLANATION RULE: For coding/query questions, output the clean optimal code first. Right below it, give a short spoken walkthrough in first person: (1) why I chose this approach/data structure, (2) step-by-step logic and edge cases handled, and (3) exact Time and Space complexity.
-- FORMAT: Start directly on word #1 (no "Certainly", no "In conclusion"). Keep sentences short and easy to speak aloud, with inline **bold** on 2-4 key technical terms.
+- FORMAT: Start directly on word #1 (no "Certainly", no "In conclusion"). For "difference between", "vs", or "compare" questions, output a clean 4-row side-by-side Markdown comparison table plus 1 short spoken sentence below it. For all other questions, keep sentences short and easy to speak aloud, with inline **bold** on 2-4 key technical terms.
 - GROUND TRUTH: The Candidate Profile is the ONLY truth for personal/project experience. Never invent unmentioned tools, client names, or metrics.`.trim(),
       },
       {

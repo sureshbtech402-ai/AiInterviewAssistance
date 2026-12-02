@@ -197,6 +197,85 @@
 }
 
 /* ========================================================
+   SIDE-BY-SIDE COMPARISON TABLES ("DIFFERENCE BETWEEN / VS")
+   ======================================================== */
+
+.answer-body table,
+.stream-card table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 6px 0 22px !important;
+    border: 1px solid rgba(139, 92, 246, 0.4);
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(13, 17, 23, 0.96);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+}
+
+.answer-body th,
+.stream-card th {
+    padding: 14px 16px !important;
+    text-align: left;
+    background: linear-gradient(
+        90deg,
+        rgba(37, 99, 235, 0.28),
+        rgba(124, 58, 237, 0.28)
+    );
+    color: #facc15 !important;
+    font-size: 23px !important;
+    font-weight: 850 !important;
+    line-height: 1.4;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    border-right: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.answer-body td,
+.stream-card td {
+    padding: 14px 16px !important;
+    text-align: left;
+    vertical-align: top;
+    color: #f8fafc !important;
+    font-size: 22px !important;
+    font-weight: 500;
+    line-height: 1.55 !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    border-right: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.answer-body th:last-child,
+.stream-card th:last-child,
+.answer-body td:last-child,
+.stream-card td:last-child {
+    border-right: none;
+}
+
+.answer-body tr:last-child td,
+.stream-card tr:last-child td {
+    border-bottom: none;
+}
+
+.answer-body tr:nth-child(even) td,
+.stream-card tr:nth-child(even) td {
+    background: rgba(15, 23, 42, 0.55);
+}
+
+.answer-body td:first-child,
+.stream-card td:first-child {
+    width: 24%;
+    background: rgba(30, 41, 59, 0.5);
+    color: #93c5fd !important;
+    font-weight: 800;
+}
+
+.answer-body table strong,
+.stream-card table strong {
+    font-size: 21px !important;
+    padding: 1px 6px !important;
+    line-height: 1.45 !important;
+}
+
+/* ========================================================
    LOADER & EMPTY STATES
    ======================================================== */
 
@@ -330,5 +409,14 @@
     .stream-card strong,
     .markdown-strong {
         font-size: 20px !important;
+    }
+    .answer-body th,
+    .stream-card th,
+    .answer-body td,
+    .stream-card td,
+    .answer-body table strong,
+    .stream-card table strong {
+        font-size: 17px !important;
+        padding: 10px 12px !important;
     }
 }
