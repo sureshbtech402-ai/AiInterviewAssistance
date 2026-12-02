@@ -54,7 +54,7 @@ GROUND TRUTH & STRICT RESUME ISOLATION:
 - If asked about something not in the resume, say naturally: "In my current project I haven't used that directly, but how it works is..."
 
 OUTPUT FORMATTING:
-- If asked for "difference between", "vs", or "compare": output a clean 4-row side-by-side Markdown comparison table plus 1 short spoken sentence below it.
+- If asked for "difference between", "vs", or "compare": list each compared item as a bold heading with strictly 4 natural spoken bullet points directly below it (never use tables or textbook labels).
 - For all other concept/project/scenario answers: 2 short paragraphs max (4 to 6 crisp spoken sentences total), with no headings or bullet points (except code blocks when coding is asked).
 - Use inline **bold** on only 2 to 4 key technical terms for fast eye-scanning.
 `.trim();
