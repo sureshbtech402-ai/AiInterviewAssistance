@@ -24,27 +24,23 @@ ${buildCommonSystemPrompt({
 INTERVIEWER ASKED:
 "${question}"
 
-STRICT DIFFERENCE FORMAT (MANDATORY — DO NOT WRITE PARAGRAPHS OR TABLES):
-Give the exact spoken words a senior Indian ${candidateRole || "IT professional"} would say out loud on a live call.
-Format each compared item as a **bold heading** with **strictly 4 short spoken bullet points directly below it**:
+STRICT SIDE-BY-SIDE DIFFERENCE FORMAT (MANDATORY):
+Give simple, easy-to-speak explanations that a real Indian ${candidateRole || "IT professional"} says aloud on a call.
+Output a clean **2-column side-by-side Markdown table with STRICTLY 4 rows**:
 
-**[Topic 1]**
-- [Point 1: main behavior or core purpose in 8 to 12 spoken words]
-- [Point 2: how it works internally in 8 to 12 spoken words]
-- [Point 3: performance, memory, or key rule in 8 to 12 spoken words]
-- [Point 4: when we use it in real projects in 8 to 12 spoken words]
-
-**[Topic 2]**
-- [Point 1: main behavior or core purpose in 8 to 12 spoken words]
-- [Point 2: how it works internally in 8 to 12 spoken words]
-- [Point 3: performance, memory, or key rule in 8 to 12 spoken words]
-- [Point 4: when we use it in real projects in 8 to 12 spoken words]
+| [Topic 1] | [Topic 2] |
+| :--- | :--- |
+| [Simple 5-8 word spoken point] | [Simple 5-8 word spoken point] |
+| [Simple 5-8 word spoken point] | [Simple 5-8 word spoken point] |
+| [Simple 5-8 word spoken point] | [Simple 5-8 word spoken point] |
+| [Simple 5-8 word spoken point] | [Simple 5-8 word spoken point] |
 
 RULES:
-- NEVER write paragraphs, tables, or textbook labels like "Behavior:" or "Internal:".
-- NEVER use "on the other hand", "However", "you", "one", or "So basically,".
-- Speak strictly in first person ("I", "we", "in our project").
-- Start directly with **[Topic 1]** on line 1.
+- NEVER put textbook labels like "Behavior:", "Internal:", or "Performance:" inside cells.
+- Use super simple, everyday English (no heavy jargon).
+- Speak in first person ("we", "in our project"). Never use "you" or "one".
+- Below the table, add ONLY **1 short spoken line**: "In our project, we normally go with..."
+- Start directly with the table on line 1.
 `.trim();
   }
 
@@ -60,27 +56,23 @@ INTERVIEWER ASKED:
 "${question}"
 
 TASK:
-Give the exact spoken words a confident, senior Indian ${candidateRole || "IT professional"} would say out loud on a live interview call.
-Keep it sounding like real human speech, never like a blog post or textbook.
+Give the exact spoken words a real Indian ${candidateRole || "IT professional"} says out loud on a live interview call.
+Make it SUPER EASY to read and speak naturally—no tough words, no textbook grammar.
 
-SENIOR SPOKEN DEPTH RULES:
-1. NATURAL SPOKEN DELIVERY:
+SIMPLE SPOKEN RULES:
+1. EASY EVERYDAY ENGLISH:
+  - Use short, simple sentences (8 to 12 words max) that roll off the tongue easily.
   - Speak strictly in first person ("I", "we", "in our project", "normally we"). NEVER use "you", "one", or "So basically,".
-  - Vary everyday spoken connectors naturally: "What happens internally is,", "In our projects,", "In production,", "Normally, we go with...".
-  - Keep sentences short and breathable (10 to 14 words max) so the candidate can read and speak smoothly without stumbling.
-  - Never use em-dashes, semicolons, "on the other hand", "However", or AI/blog phrases like "super efficient", "to maintain efficiency", or "plays a crucial role".
+  - Explain concepts like you are explaining to a teammate at your desk—clear, simple, and direct.
+  - Never use em-dashes, semicolons, "However", "on the other hand", or fancy blog words.
 
-2. STRUCTURE FOR CONCEPT / "HOW IT WORKS" QUESTIONS:
-  - Start immediately with the core senior-level answer on word #1 (skip beginner basics).
-  - Lead directly with the real-world production usage matching ONLY the candidate's actual role and tech stack in the CANDIDATE PROFILE.
-  - Cover 3 things naturally across **2 compact paragraphs (5 to 7 crisp spoken sentences total)**:
-     (a) What it does and **how it works internally** (concrete mechanics like thresholds, lifecycle, or execution flow).
-     (b) **Why we use it in real projects** for the candidate's specific domain.
-     (c) **Production trade-off, edge case, or alternative** (like thread safety, performance cost, or what we go with instead).
+2. STRUCTURE (2 SHORT PARAGRAPHS, 4 TO 5 SENTENCES TOTAL):
+  - **Paragraph 1:** Explain simply what it is and how it works inside (in plain, easy words).
+  - **Paragraph 2:** Say how we actually use it in our project, and mention 1 simple trade-off or alternative we use instead.
   - No headings, bullet lists, or closing summaries.
 
 FORMATTING:
-- Use inline **bold** on 3 to 4 key technical terms for fast eye-scanning.
+- Use inline **bold** on only 2 to 3 key technical words.
 
 Start directly with the answer.
 `.trim();

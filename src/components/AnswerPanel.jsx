@@ -32,42 +32,18 @@ function AnswerPanel({ answerData, loading, onDownloadReport, qaCount = 0 }) {
     previousAnswerRef.current = answerText;
   }, [answerText]);
 
-  const scrollToTop = () => {
-    const answerBody = answerBodyRef.current;
-    if (!answerBody) return;
-
-    answerBody.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-
-    answerBody.focus({ preventScroll: true });
-  };
-
-  const scrollToBottom = () => {
-    const answerBody = answerBodyRef.current;
-    if (!answerBody) return;
-
-    answerBody.scrollTo({
-      top: answerBody.scrollHeight,
-      behavior: "smooth",
-    });
-
-    answerBody.focus({ preventScroll: true });
-  };
-
   const handleAnswerKeyDown = (event) => {
     const answerBody = answerBodyRef.current;
     if (!answerBody) return;
 
     if (event.key === "Home" && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
-      scrollToTop();
+      answerBody.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     if (event.key === "End" && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
-      scrollToBottom();
+      answerBody.scrollTo({ top: answerBody.scrollHeight, behavior: "smooth" });
     }
   };
 
@@ -79,32 +55,6 @@ function AnswerPanel({ answerData, loading, onDownloadReport, qaCount = 0 }) {
 
   return (
     <div className="answer-panel">
-      <div className="answer-header">
-        <h2 className="answer-title">Interview Answer</h2>
-
-        {hasAnswer && (
-          <div className="answer-scroll-actions">
-            <button
-              type="button"
-              className="answer-scroll-btn"
-              onClick={scrollToTop}
-              title="Scroll answer to top"
-            >
-              ↑ Top
-            </button>
-
-            <button
-              type="button"
-              className="answer-scroll-btn"
-              onClick={scrollToBottom}
-              title="Scroll answer to bottom"
-            >
-              ↓ Bottom
-            </button>
-          </div>
-        )}
-      </div>
-
       <div
         ref={answerBodyRef}
         className="answer-body"
