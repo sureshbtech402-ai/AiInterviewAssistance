@@ -23,7 +23,11 @@ export function buildPrompt({
     return "";
   }
 
-  const resolvedType = questionType || classifyQuestion(cleanQuestion);
+  const resolvedType = String(
+    questionType || classifyQuestion(cleanQuestion)
+  )
+    .trim()
+    .toUpperCase();
 
   const payload = {
     question: cleanQuestion,

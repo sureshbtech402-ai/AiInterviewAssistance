@@ -1,6 +1,7 @@
-// ==================================================
-// QUESTION NORMALIZATION
-// ==================================================
+
+ // ==================================================
+ // QUESTION NORMALIZATION
+ // ==================================================
 
 function normalizeQuestion(question = "") {
   return String(question || "")
@@ -17,7 +18,7 @@ function normalizeQuestion(question = "") {
 function stripLeadingFillers(normalized = "") {
   return normalized
     .replace(
-      /^(okay|ok|alright|all right|got it|fine|right|sure|yeah|yes|hmm|so|and)\s+/g,
+      /^(okay|ok|alright|all right|got it|fine|right|sure|yeah|yes|hmm|so|and)\s+/,
       ""
     )
     .trim();
@@ -112,18 +113,26 @@ const FOLLOW_UP_PATTERNS = [
   "which one is better",
 ];
 
-const CONTEXT_PRONOUN_REGEX = /\b(it|this|that|them|those|both)\b/;
+const CONTEXT_PRONOUN_REGEX =
+  /\b(it|this|that|them|those|both|there|same)\b/;
 
-export function isFollowUpQuestion(question = "") {
-  const rawNormalized = normalizeQuestion(question);
-  const q = stripLeadingFillers(rawNormalized);
+// ==================================================
+// FOLLOW-UP QUESTION CHECK
+// ==================================================
+
+export function isFollowUpQuestion(question = "", history = null) {
+  const q = stripLeadingFillers(normalizeQuestion(question));
 
   if (!q) {
     return false;
   }
 
+  const hasContext = Array.isArray(history)
+    ? hasEnoughFollowUpContext(history)
+    : true;
+
   if (SHORT_FOLLOW_UPS.has(q)) {
-    return true;
+    return hasContext;
   }
 
   const matchesPattern = FOLLOW_UP_PATTERNS.some(
@@ -135,12 +144,16 @@ export function isFollowUpQuestion(question = "") {
   );
 
   if (matchesPattern) {
-    return true;
+    return hasContext;
   }
 
-  // Short questions (<= 8 words) referring back with pronouns like "it", "this", "that", "them"
   const words = q.split(" ");
-  if (words.length <= 8 && CONTEXT_PRONOUN_REGEX.test(q)) {
+
+  if (
+    hasContext &&
+    words.length <= 8 &&
+    CONTEXT_PRONOUN_REGEX.test(q)
+  ) {
     return true;
   }
 

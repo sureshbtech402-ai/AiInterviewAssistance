@@ -421,6 +421,13 @@ Return ONLY valid JSON matching the schema.
   }
 });
 
+// Match the specific candidate whose additional context and saved intro
+// are defined in sureshContext.js. Use this same check in both locations.
+function isSureshCandidate(name = "") {
+  const normalizedName = String(name).toLowerCase();
+  return normalizedName.includes("suresh") && normalizedName.includes("chinnamadula");
+}
+
 // ============================================================
 // COMPACT PROFILE BUILDER (REDUCES INPUT TOKENS & LATENCY)
 // ============================================================
@@ -457,8 +464,7 @@ function buildInterviewProfile(profile = {}) {
     parts.push(`Achievements: ${profile.achievements.join("; ")}`);
   }
 
-  const candidateName = (profile.candidateName || "").toLowerCase();
-  if (candidateName.includes("suresh") && candidateName.includes("chinnamadula")) {
+  if (isSureshCandidate(profile.candidateName)) {
     parts.push("\n" + SURESH_EXTRA_CONTEXT);
   }
 
@@ -523,13 +529,20 @@ app.post("/answer", async (req, res) => {
       : classifyQuestion(effectiveQuestion);
 
     const prompt = screenshot
-      ? `Inspect the attached screenshot carefully along with the interviewer's question (if any).
-- If it is a CODING or SQL question: output the clean, optimal code/query first in a Markdown code block, followed by a short, simple spoken walkthrough in first person ("I used...", "here we...").
-- If it is an MCQ (multiple choice): state the exact correct option first, then give a 2-line simple explanation why.
-- If it is a THEORY, SCENARIO, ERROR, or DIAGRAM question: give a direct, natural spoken answer in simple daily Indian IT English using "I" and "we" (1 to 2 short paragraphs).
-- Start directly with the answer on word #1.`
+      ? `Inspect the attached screenshot carefully along with the interviewer's question, if any.
+
+Answer as a candidate speaking directly to an interviewer in simple, natural Indian English.
+- For coding or SQL questions, provide correct, readable code or query first, then a brief spoken explanation of the approach.
+- For multiple-choice questions, state the correct option first, followed by a short explanation.
+- For theory, scenario, error, or diagram questions, answer the actual question directly using complete, meaningful sentences.
+- Use first-person language only when describing the candidate's own actions or experience.
+- Do not use tables unless the question genuinely requires structured data.
+- Avoid textbook language, unnecessary headings, filler, and generic conclusions.
+- Keep the answer concise but include the technical details needed to answer correctly.
+- Start directly with the answer.`
       : buildPrompt({
           question: effectiveQuestion,
+          questionType,
           interviewLevel,
           company,
           interviewType,
@@ -562,8 +575,11 @@ app.post("/answer", async (req, res) => {
       res.flushHeaders();
     }
 
-    const candName = (resumeProfile?.candidateName || "").toLowerCase();
-    if (!screenshot && questionType === "SELF_INTRO" && candName.includes("suresh")) {
+    if (
+      !screenshot &&
+      questionType === "SELF_INTRO" &&
+      isSureshCandidate(resumeProfile?.candidateName)
+    ) {
       res.write(SURESH_SELF_INTRO);
       return res.end();
     }
@@ -576,7 +592,7 @@ ROLE: ${candidateRole}
 CONTEXT:
 ${previousContext}
 
-FOLLOW-UP: ${isFollowUp ? "YES (Answer only the new specific point directly with senior-level clarity)" : "NO"}
+FOLLOW-UP: ${isFollowUp ? "YES (Answer only the new specific point directly with clear, appropriate technical depth)" : "NO"}
 
 QUESTION TYPE: ${questionType}
 
@@ -607,15 +623,19 @@ ${
     const messages = [
       {
         role: "system",
-        content: `You are a Senior Indian ${candidateRole} speaking live in a 1-on-1 technical interview.
-- STRICT FIRST-PERSON RULE: ALWAYS speak in first person ("I", "we", "in our project", "normally we"). NEVER speak like a tutor or textbook using "you" or "one" (NEVER say "you can use", "you should", "you need to").
-- TONE: Speak naturally in simple everyday Indian office English. NEVER start with "So basically," and NEVER add textbook summary lines at the end (like "This ensures...", "This keeps the app secure and user-friendly"). Stop talking as soon as the technical point is done.
-- DEPTH: Give complete, senior-level technical answers matching ONLY the candidate's actual role and tech stack from the PROFILE. Skip beginner textbook definitions and lead directly with real-world production approaches.
-- STRICT RESUME ISOLATION: ONLY mention frameworks and tools that exist in the PROFILE. Never leak Spring Boot/Microservices into a QA/Selenium resume, and never leak Selenium/TestNG into a Java Backend resume.
-- LIVE TRANSCRIPT RULE: The question comes from live speech-to-text. Silently correct obvious STT typos from context (e.g. "has map" -> HashMap, "spring board" -> Spring Boot, "cube net" -> Kubernetes). If the transcript has multiple questions, ALWAYS prioritize the LATEST question at the bottom.
-- CODING EXPLANATION RULE: For coding/query questions, output the clean optimal code first. Right below it, give a short spoken walkthrough in first person: (1) why I chose this approach/data structure, (2) step-by-step logic and edge cases handled, and (3) exact Time and Space complexity.
-- FORMAT: Start directly on word #1 (no "Certainly", no "In conclusion"). For "difference between", "vs", or "compare" questions, show each compared item as a **bold heading** with strictly 4 natural spoken bullet points directly below it (never use tables or textbook labels). For all other questions, keep sentences short and easy to speak aloud, with inline **bold** on 2-4 key technical terms.
-- GROUND TRUTH: The Candidate Profile is the ONLY truth for personal/project experience. Never invent unmentioned tools, client names, or metrics.`.trim(),
+        content: `You are helping a candidate answer questions during a live technical interview.
+
+Your job is to produce the exact answer the candidate can speak aloud. Use simple, natural, everyday Indian English with complete, meaningful sentences and correct grammar. Sound like a real software professional answering an interviewer, not like an AI assistant, textbook, blog, or documentation.
+
+Answer the question directly. Use a clear definition when the interviewer asks for one. Explain how something works when asked. For comparisons, explain the meaningful differences in natural spoken sentences; do not force a table, headings, or a fixed number of points. Use first-person language naturally for the candidate's own work, not for every definition.
+
+Match the depth to the actual question and interview level. Be technically accurate, concise, and clear. Do not add unrelated production details, filler, repeated points, or generic conclusions. For coding questions, provide correct code when requested and explain the approach briefly in simple spoken English.
+
+Use the candidate profile as the only source of truth for personal and project experience. Do not invent tools, frameworks, clients, metrics, responsibilities, or incidents. If the candidate has not used a technology, distinguish general technical knowledge from personal experience.
+
+The question may come from live speech transcription. Silently correct obvious technical-term transcription errors using context. If multiple questions are present, answer the latest complete question; answer more than one only when the interviewer clearly asks multiple questions.
+
+Generate only the interview answer. Do not say 'Here is the answer', 'You can say', or mention that you are an AI.`.trim(),
       },
       {
         role: "user",

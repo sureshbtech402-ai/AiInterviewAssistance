@@ -1,3 +1,4 @@
+
 function normalizeQuestion(question = "") {
   return String(question || "")
     .toLowerCase()
@@ -10,7 +11,6 @@ function getLatestQuestionSegment(rawQuestion = "") {
   const cleaned = String(rawQuestion || "").trim();
   if (!cleaned) return "";
 
-  // Split by sentence/line boundaries and take the latest 2 segments
   const parts = cleaned
     .split(/(?<=[?.!\n])\s+/)
     .map((p) => p.trim())
@@ -28,6 +28,7 @@ function containsAny(question, patterns = []) {
     if (pattern.includes(" ") || pattern.includes("-")) {
       return question.includes(pattern);
     }
+
     const regex = new RegExp(`\\b${pattern}\\b`, "i");
     return regex.test(question);
   });
@@ -41,25 +42,24 @@ export function classifyQuestion(question = "") {
     return "CONCEPT";
   }
 
-  // ==================================================
-  // 1. SELF INTRODUCTION (Check ONLY the latest question)
-  // ==================================================
+  // 1. SELF INTRODUCTION
+
   const selfIntroPatterns = [
-    "tell me about your self",
-    "introduce your self",
-    "about your self",
     "tell me about yourself",
+    "tell me about your self",
     "tell us about yourself",
     "introduce yourself",
+    "introduce your self",
     "can you introduce yourself",
     "could you introduce yourself",
     "please introduce yourself",
+    "your introduction",
     "give me your introduction",
     "give your introduction",
-    "your introduction",
     "self introduction",
     "self-introduction",
     "about yourself",
+    "about your self",
     "walk me through your resume",
     "walk me through your cv",
     "walk me through your profile",
@@ -74,9 +74,8 @@ export function classifyQuestion(question = "") {
     return "SELF_INTRO";
   }
 
-  // ==================================================
-  // 2. CODING / SYNTAX / QUERIES
-  // ==================================================
+  // 2. CODING QUESTIONS
+
   const codingPatterns = [
     "write code",
     "write the code",
@@ -102,7 +101,6 @@ export function classifyQuestion(question = "") {
     "can you write logic",
     "can you write sql",
     "can you write a query",
-    "how you will write",
     "how will you write code",
     "coding question",
     "coding problem",
@@ -117,8 +115,6 @@ export function classifyQuestion(question = "") {
     "write syntax",
     "give syntax",
     "write logic",
-
-    // Common coding & Java 8 Stream problem keywords
     "reverse string",
     "reverse a string",
     "reverse linked list",
@@ -155,8 +151,6 @@ export function classifyQuestion(question = "") {
     "two sum",
     "using streams",
     "using java 8",
-
-    // Language & SQL triggers
     "java code",
     "python code",
     "javascript code",
@@ -176,9 +170,8 @@ export function classifyQuestion(question = "") {
     return "CODING";
   }
 
-  // ==================================================
-  // 3. SCENARIO / TROUBLESHOOTING / BUG RESOLUTION
-  // ==================================================
+  // 3. SCENARIO QUESTIONS
+
   const scenarioPatterns = [
     "if any bug",
     "how your resolving",
@@ -222,15 +215,30 @@ export function classifyQuestion(question = "") {
     "troubleshoot this",
     "debug this issue",
     "troubleshoot the issue",
+    "what happens if",
+    "what will happen if",
+    "what happens when",
+    "what if",
+    "suppose",
+    "imagine that",
+    "assume that",
+    "service is down",
+    "service is not working",
+    "api is failing",
+    "application is not responding",
+    "server is down",
+    "database is down",
+    "request is failing",
+    "how do you handle failure",
+    "how do you handle errors",
   ];
 
   if (containsAny(latestQ, scenarioPatterns)) {
     return "SCENARIO";
   }
 
-  // ==================================================
-  // 4. ARCHITECTURE / SYSTEM DESIGN / FROM SCRATCH SETUP
-  // ==================================================
+  // 4. ARCHITECTURE QUESTIONS
+
   const architecturePatterns = [
     "from scratch",
     "step by step setup",
@@ -280,9 +288,8 @@ export function classifyQuestion(question = "") {
     return "ARCHITECTURE";
   }
 
-  // ==================================================
-  // 5. PROJECT / ROLES & RESPONSIBILITIES
-  // ==================================================
+  // 5. PROJECT QUESTIONS
+
   const projectPatterns = [
     "explain your project",
     "explain the project",
@@ -332,9 +339,5 @@ export function classifyQuestion(question = "") {
   if (containsAny(latestQ, projectPatterns)) {
     return "PROJECT";
   }
-
-  // ==================================================
-  // 6. DEFAULT TO CONCEPT
-  // ==================================================
   return "CONCEPT";
 }

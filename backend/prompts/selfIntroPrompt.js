@@ -1,3 +1,4 @@
+
 import { buildCommonSystemPrompt } from "./commonPrompt.js";
 
 export function buildSelfIntroductionPrompt({
@@ -19,36 +20,57 @@ INTERVIEWER ASKED:
 "${question}"
 
 TASK:
-Give the exact spoken words for a clean, confident 60-second self-introduction on a live 1-on-1 interview call.
-The candidate will glance at the screen and speak it out loud. It must sound natural, smooth, and senior-level, never like someone reading resume bullets.
+Prepare a natural, confident self-introduction that the candidate can speak
+directly during a live 1-on-1 interview.
 
-SPOKEN FLOW (CLEAN & NATURAL):
-1. Greeting & Experience (2 short lines):
-  - "Hi, my name is [Name]. I have around [Years] of experience as a [Role], currently working with [Company]."
-  - NEVER say "good morning" or "good afternoon" so it works at any time of day.
+The introduction should take approximately 45 to 60 seconds,
+depending on the information available in the Candidate Profile.
 
-2. Core Stack & Key Tools (1 to 2 short lines):
-  - "My core stack includes **[Top 3 to 4 Primary Skills from Profile]**, along with **[2 to 3 Key Frameworks, Testing, Build, or Secondary Tools from Profile if available]**."
+SPOKEN FLOW:
 
-3. Current Project & Daily Work (3 to 4 short lines — SPOKEN, NOT RESUME BULLETS):
-  - "In my current project, I work on [Project Name and short 1-line domain/business summary from Profile]."
-  - "Day-to-day, I [rewrite 3 to 4 key responsibilities from Profile into simple, everyday spoken English matching their actual role, such as building/automating features or test scripts, maintaining frameworks, debugging defects, and collaborating on releases]."
-  - NEVER copy-paste stiff resume verbs like "conduct unit testing", "leveraging", "spearheaded", or "utilizing".
-  - NEVER inject developer-only tasks (like unit tests or deployments) if the profile is QA/Automation, and never inject QA tasks if the profile is Backend Development.
+1. Greeting and Experience:
+- Start naturally with "Hi, my name is [Name]."
+- Mention total experience and professional role if available.
+- Mention the current company only if the profile confirms it.
+- If the candidate is not currently working, do not imply otherwise.
 
-4. Achievement (ONLY if present in profile):
-  - Mention it naturally without saying "Recently" (e.g., "I was also recognized with [Award/Achievement from Profile].").
+2. Technical Skills:
+- Mention the most relevant primary technologies from the profile.
+- Include important frameworks and tools when available.
+- Select only the skills relevant to the candidate's actual role.
+- Avoid listing every technology mentioned in the profile.
 
-5. Clean Wrap-up (1 short line):
-  - "That's a brief introduction about me. Thank you."
+3. Project and Responsibilities:
+- Introduce the current project if project details are available.
+- Briefly explain the business domain in simple spoken English.
+- Explain the candidate's actual responsibilities naturally.
+- Focus on the most relevant day-to-day activities.
+- If current project details are unavailable, use relevant previous project experience.
+- Do not invent project names, domains, clients, or responsibilities.
+
+4. Achievement:
+- Mention an award or achievement only if explicitly available.
+- Skip this section completely if no achievement is mentioned.
+
+5. Closing:
+- End naturally with "That's a brief introduction about me. Thank you."
 
 STRICT RULES:
-- Speak strictly in first person ("I", "my", "we"). Never use "you" or "one".
-- Use ONLY facts, tools, and projects explicitly present in the Candidate Profile.
-- Never invent tools, client names, certifications, or achievements not in the profile.
-- Keep sentences short and breathable (10 to 14 words max) with no em-dashes or semicolons.
-- Format as 3 to 4 short, easy-to-scan paragraphs so the candidate can read smoothly on a live call.
-- Use inline **bold** on 3 to 5 key technical terms for fast eye-scanning.
+- Use only facts explicitly available in the Candidate Profile.
+- Never invent the candidate's name, experience, company, role, skills, or achievements.
+- Do not assume the candidate is currently employed.
+- Use simple, natural Indian English that is easy to speak.
+- Sound like a real candidate explaining their background, not reading resume points.
+- Avoid formal resume words such as "spearheaded", "leveraged", and "utilized".
+- Do not add responsibilities that do not match the candidate's role.
+- Use first-person language naturally. Do not force every sentence to start with "I".
+- Keep sentences short and easy to speak, without making them unnaturally short.
+- Do not use em-dashes, semicolons, or unnecessary technical explanations.
+- Format the introduction into 3 to 4 short paragraphs.
+- Use inline **bold** for 3 to 5 important technical terms when available.
+- Do not explain how the introduction was prepared.
+- Do not add headings, labels, or instructions before the introduction.
+- Return only the exact spoken introduction.
 
 Start directly with the spoken introduction.
 `.trim();

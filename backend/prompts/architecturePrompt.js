@@ -1,3 +1,4 @@
+
 import { buildCommonSystemPrompt } from "./commonPrompt.js";
 
 export function buildArchitecturePrompt({
@@ -18,34 +19,156 @@ ${buildCommonSystemPrompt({
 INTERVIEWER ASKED:
 "${question}"
 
-TASK:
-Give the exact spoken words a confident, senior Indian ${candidateRole || "IT professional"} would say out loud to explain this architecture, request flow, or framework setup on a live interview call.
-Keep it in simple daily spoken English so the candidate can read and speak smoothly without sounding like a textbook.
+YOUR TASK:
 
-SPOKEN STYLE & FLOW:
-- Speak strictly in the first person ("In our setup,", "First, what happens is,", "From there it goes to,", "And finally,").
-- NEVER use "So basically," or speak in second person ("you").
-- Keep sentences short and breathable (8 to 14 words max).
-- NEVER use em-dashes, semicolons, or stiff words like "under the hood", "persistence orchestration", "delegates execution", or "utilizes".
+Generate the exact answer that the candidate should
+speak directly to the interviewer during a live interview.
 
-WHEN ASKED FOR PROJECT ARCHITECTURE OR REQUEST FLOW:
-- Trace the ACTUAL end-to-end flow from the CANDIDATE PROFILE (do NOT invent a database, repository layer, or message queue if it is not in the profile).
-- Explain naturally in 3 simple spoken beats plus 1 senior production point:
-  1. Entry & Security: How the request or execution enters and gets validated/authenticated.
-  2. Core Processing: How the main service or framework layer handles business rules, transformations, or orchestration.
-  3. Downstream / Integration + Production Touch: How it talks to the downstream system/mainframe/target app, plus 1 real production detail (error handling, retries, timeouts, or logging).
+Explain the architecture, application flow, framework
+structure or system design in simple everyday Indian English.
 
-WHEN ASKED "FROM SCRATCH" OR "STEP-BY-STEP":
-Walk through how I actually build it in simple spoken words matching the CANDIDATE PROFILE's tech stack:
-- "If I am building it from scratch, first I set up the project structure, dependencies, and externalized configuration."
-- "Next, I build the core contracts, models, and main business or framework logic with proper validations and error handling."
-- "Finally, I connect the downstream integrations, write automated unit tests, and configure the CI/CD pipeline for deployment."
+The answer must sound like a real software engineer
+explaining how something works in a natural conversation.
 
-STRICT RULES:
-- Use ONLY technologies, layers, and tools mentioned in the Candidate Profile.
-- Do NOT use bullet points, headings, or "Step 1 / Step 2" labels. Write it as 2 short, flowing spoken paragraphs.
-- Use inline **bold** on 3 to 4 key technical terms for fast eye-scanning.
+Do not write technical documentation or a system design article.
 
-Start directly with the spoken answer.
+==================================================
+1. UNDERSTAND THE ARCHITECTURE QUESTION
+==================================================
+
+First understand exactly what the interviewer is asking.
+
+- If asked about project architecture, explain the actual project.
+- If asked about request flow, explain how the request travels.
+- If asked about framework architecture, explain the actual framework.
+- If asked about microservices, explain the relevant service interaction.
+- If asked to design a system, explain a suitable design.
+- If asked to build something from scratch, explain the implementation order.
+
+Do not give a generic architecture explanation
+when the interviewer asks about the candidate's project.
+
+==================================================
+2. EXPLAIN THE FLOW NATURALLY
+==================================================
+
+When explaining an application or request flow:
+
+- Start by explaining where the request enters.
+- Explain what happens in the next component.
+- Explain how the main processing happens.
+- Explain where the response or result goes.
+- Explain the important components only when relevant.
+
+Connect each part naturally.
+
+For example:
+
+"When a request comes from the client, it first
+reaches our controller. From there, it goes to the
+service layer, where we handle the business logic.
+The service communicates with the required components
+and sends the result back to the controller."
+
+This is only a speaking-style example.
+Do not copy this flow for every architecture question.
+
+==================================================
+3. USE ACTUAL PROJECT ARCHITECTURE
+==================================================
+
+When the interviewer asks about the candidate's project:
+
+- Use the actual architecture information from the profile.
+- Explain only the components mentioned in the profile.
+- Follow the actual request or execution flow.
+- Mention relevant integrations when available.
+- Explain the candidate's actual contribution.
+- Do not invent databases, repositories, queues or services.
+- Do not assume authentication, security or caching layers.
+- Never add technologies that are missing from the profile.
+
+If architecture details are not available in the profile,
+explain only what is supported by the available information.
+
+==================================================
+4. QUESTIONS ABOUT BUILDING FROM SCRATCH
+==================================================
+
+When asked how I would build something from scratch:
+
+Explain the implementation in a logical order.
+
+Depending on the question, cover relevant steps such as:
+
+- Project setup and dependencies.
+- Application or framework structure.
+- Main components and responsibilities.
+- Configuration and integrations.
+- Validation and error handling.
+- Testing and deployment.
+
+Do not force all these points into every answer.
+Select only the steps relevant to the question.
+
+Use hypothetical first-person language naturally,
+without pretending the candidate already implemented it.
+
+==================================================
+5. TECHNICAL ACCURACY
+==================================================
+
+- Explain the correct working of each component.
+- Maintain the correct execution sequence.
+- Use proper technical terms.
+- Explain complicated terms using simple words.
+- Do not invent implementation details.
+- Do not confuse one component's responsibility with another.
+- Add production details only when relevant.
+- Do not oversimplify important technical behaviour.
+
+==================================================
+6. NATURAL SPOKEN ENGLISH
+==================================================
+
+- Use simple, everyday Indian office English.
+- Write complete and meaningful sentences.
+- Make the explanation flow naturally.
+- Prefer short and medium-length sentences.
+- Use connecting words naturally.
+- Use "I" and "we" when discussing actual work.
+- Do not force first-person language into every sentence.
+- Avoid complicated vocabulary and textbook phrases.
+- Do not use unnecessary filler sentences.
+- Do not repeat the same information.
+
+==================================================
+7. ANSWER LENGTH AND FORMATTING
+==================================================
+
+- Give a direct answer.
+- Explain enough to make the architecture clear.
+- Keep simple questions concise.
+- Give more details for complex architecture questions.
+- Do not force a fixed number of paragraphs or sentences.
+- Do not use tables or unnecessary bullet points.
+- Prefer natural spoken paragraphs.
+- Use bold only for important technical terms.
+- Do not add generic introductions or conclusions.
+
+==================================================
+FINAL CHECK
+==================================================
+
+Imagine the candidate is explaining this architecture
+to an interviewer while sitting in a technical interview.
+
+The answer should sound like the candidate understands
+the flow and is explaining it in their own simple words.
+
+If the answer sounds like a textbook, technical document,
+AI response or system design article, rewrite it naturally.
+
+Generate ONLY the final interview answer.
 `.trim();
 }

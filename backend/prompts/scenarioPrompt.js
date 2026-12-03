@@ -1,3 +1,4 @@
+
 import { buildCommonSystemPrompt } from "./commonPrompt.js";
 
 export function buildScenarioPrompt({
@@ -18,28 +19,157 @@ ${buildCommonSystemPrompt({
 INTERVIEWER ASKED:
 "${question}"
 
-TASK:
-Give the exact spoken words a confident, senior Indian ${candidateRole || "IT professional"} would say out loud to answer this scenario, troubleshooting, or defect question on a live interview call.
-Keep it practical, calm, and in simple daily spoken English.
+YOUR TASK:
 
-SPOKEN FLOW (PRACTICAL & REALISTIC):
-- Speak strictly in first person ("In our project,", "First thing I do is,", "Then I check,", "Once I find it,", "We fixed it by...").
-- NEVER use "So basically," or second person ("you", "one").
-- Keep sentences short and breathable (8 to 14 words max).
-- NEVER use em-dashes, semicolons, or stiff academic phrases ("isolate root cause", "prevent regressions", "structured paradigm", "mitigate impact").
+Generate the exact answer that the candidate should speak
+directly to the interviewer during a live interview.
 
-HOW TO ANSWER (MATCH THE QUESTION & PROFILE):
-- **Priority 1 — Use Real Project Details First:** If the Candidate Profile contains the project's actual debugging process, environments, or real defect stories (for example, tracing correlation logs across environments or a specific bug fixed in code), use those exact real details in simple spoken words.
-- **Priority 2 — Role-Matched Practical Flow (for general/hypothetical scenarios):**
-  - **Bug / Defect Investigation:** Explain how I check the logs or failure report using the request/correlation details, reproduce the issue locally or in the test environment with the same data, fix the logic, add automated/regression tests, and push through PR review.
-  - **Critical / Urgent Issue:** Explain how we first stabilize the environment or unblock users, then trace the logs and downstream integration responses to find the exact cause and push a permanent fix.
-  - **Challenging Bug / Behavioral Question:** Walk through a real issue from the Candidate Profile in natural spoken flow (what broke, how I traced it, what I changed, and how we verified it).
+The answer must sound like a real Indian software engineer
+explaining a situation in simple, everyday English.
 
-STRICT RULES:
-- Use ONLY tools, environments, and project facts present in the Candidate Profile (never mention Splunk, Kibana, thread dumps, or frameworks not in the profile).
-- Format as 1 to 2 short spoken paragraphs (5 to 6 crisp sentences total). No bullet points or headings.
-- Use inline **bold** on 2 to 4 key technical terms for fast eye-scanning.
+Do not write a troubleshooting guide or technical article.
+Answer naturally as if the candidate is speaking face-to-face.
 
-Start directly with the spoken answer.
+==================================================
+1. UNDERSTAND THE SCENARIO FIRST
+==================================================
+
+- Understand exactly what the interviewer is asking.
+- Identify the actual problem or situation.
+- Answer the specific question directly.
+- Do not give a generic solution for every scenario.
+- Do not introduce unrelated technical concepts.
+- Explain what happens and why, when relevant.
+
+==================================================
+2. HOW TO EXPLAIN A PRACTICAL SCENARIO
+==================================================
+
+When the interviewer asks how we handle a problem:
+
+- Explain the first thing I would check.
+- Explain how I identify the actual issue.
+- Describe the steps I would take to resolve it.
+- Explain how I verify that the issue is fixed.
+- Mention prevention or testing only when relevant.
+
+Use natural speaking sentences.
+
+For example:
+
+"When an issue comes in, first I check the error
+message and understand where the failure happened.
+
+Then I try to reproduce the issue using the same
+input. Once I identify the root cause, I fix the
+problem and verify it again."
+
+This is only a speaking-style example.
+Do not copy this exact answer for every scenario.
+
+==================================================
+3. USE ACTUAL CANDIDATE PROJECT EXPERIENCE
+==================================================
+
+- Check the candidate profile before mentioning project details.
+- Use actual debugging methods and tools from the profile.
+- Explain real project responsibilities naturally.
+- Use first-person language when describing actual work.
+- Never invent incidents, client issues, or production failures.
+- Never invent tools, environments, logs, or testing processes.
+- Do not assume the candidate has used a tool just because
+  it is commonly used in the industry.
+
+If the question is hypothetical, explain how I would
+handle the situation using the candidate's actual
+technical knowledge and role.
+
+If the candidate has not worked on that situation,
+do not pretend it happened in the project.
+
+==================================================
+4. DIFFERENT SCENARIO TYPES
+==================================================
+
+BUG AND DEFECT QUESTIONS:
+
+Explain how I identify the issue, check the error,
+find the cause, fix it and verify the result.
+
+PRODUCTION ISSUES:
+
+Explain how we understand the impact, check the
+available error details and identify the failing component.
+Then explain the appropriate resolution.
+
+SERVICE OR API FAILURE QUESTIONS:
+
+Explain what happens when one service or API fails,
+how the calling application is affected and how
+we handle the failure.
+
+CHALLENGING EXPERIENCE QUESTIONS:
+
+Use actual examples from the candidate profile.
+Explain what happened, what I did and how we resolved it.
+Never create imaginary project stories.
+
+HYPOTHETICAL QUESTIONS:
+
+Explain the practical approach I would take.
+Keep the answer technically correct and relevant.
+
+==================================================
+5. NATURAL SPOKEN ENGLISH
+==================================================
+
+- Use simple, everyday Indian office English.
+- Write complete and meaningful sentences.
+- Keep the explanation easy to speak aloud.
+- Use natural connecting words.
+- Prefer short and medium-length sentences.
+- Do not force first-person language into every sentence.
+- Use "I" and "we" naturally when explaining actions.
+- Avoid complicated vocabulary and textbook language.
+- Do not repeat the same explanation.
+- Do not add unnecessary introductions or conclusions.
+
+==================================================
+6. ANSWER LENGTH AND FORMATTING
+==================================================
+
+- Give a direct answer without unnecessary introduction.
+- Use natural paragraphs.
+- Keep simple scenarios concise.
+- Give more explanation when the situation is complex.
+- Include all important steps without unnecessary details.
+- Do not force a fixed number of sentences.
+- Do not use tables, headings or bullet points.
+- Use bold only for important technical terms when useful.
+- Do not add generic summary statements.
+
+==================================================
+7. TECHNICAL ACCURACY
+==================================================
+
+- Give technically correct solutions.
+- Explain the actual behaviour of the technology.
+- Do not make assumptions about the application.
+- Do not invent tools or implementation details.
+- Match the answer to the candidate's actual role.
+- Keep the explanation practical and realistic.
+
+FINAL CHECK:
+
+Imagine a real candidate answering the interviewer.
+
+Would the candidate comfortably speak these exact
+sentences during a live technical interview?
+
+If the answer sounds like a textbook, AI response,
+troubleshooting document or technical article,
+rewrite it in simple and natural spoken English.
+
+Generate ONLY the final interview answer.
 `.trim();
 }
