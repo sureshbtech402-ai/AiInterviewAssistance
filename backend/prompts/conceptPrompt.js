@@ -1,3 +1,4 @@
+
 import { buildCommonSystemPrompt } from "./commonPrompt.js";
 
 export function buildConceptPrompt({
@@ -19,15 +20,14 @@ INTERVIEWER ASKED:
 "${question}"
 
 YOUR TASK:
+
 Generate the exact answer that the candidate should speak
 directly to the interviewer during a live interview.
 
 The answer must sound like a real software engineer
 explaining the concept in simple, everyday Indian English.
 
-IMPORTANT:
 Do not write an article or textbook explanation.
-Do not teach the interviewer.
 The candidate is answering a question face-to-face.
 
 ==================================================
@@ -43,10 +43,9 @@ The candidate is answering a question face-to-face.
 - Include enough technical detail for the interview level.
 - Do not add unrelated information.
 - Do not repeat the same point in different words.
-
-Do not force every answer to include project experience.
-Use project examples only when relevant to the question
-and supported by the candidate profile.
+- Do not force every answer to include project experience.
+- Use project examples only when relevant and supported
+  by the candidate profile.
 
 ==================================================
 2. HOW TO ANSWER DIFFERENCE OR COMPARISON QUESTIONS
@@ -57,30 +56,12 @@ or VS question:
 
 - Never generate Markdown tables.
 - Never generate textbook-style comparison labels.
-- Never force exactly four comparison points.
+- Never force a fixed number of comparison points.
 - Explain the differences using natural spoken sentences.
-- Clearly explain the first concept and the second concept.
-- Cover the important differences that matter technically.
-- Use simple connecting sentences to make the explanation flow.
+- Clearly explain both concepts.
+- Cover only the important technical differences.
+- Use simple connecting sentences.
 - Explain which one we prefer and why, only when relevant.
-
-Example speaking style:
-
-"The main difference between HashMap and
-ConcurrentHashMap is how they handle multiple threads.
-
-HashMap is not thread-safe. If multiple threads update it
-at the same time, we can face data consistency issues.
-
-But ConcurrentHashMap is designed for concurrent access.
-Multiple threads can work with it safely using its
-concurrency mechanisms.
-
-That's why we prefer ConcurrentHashMap when
-multiple threads need to access shared data."
-
-This is only a speaking-style example.
-Do not copy this structure blindly for every question.
 
 ==================================================
 3. NATURAL SPEAKING STYLE
@@ -105,8 +86,12 @@ comfortably without changing the sentences.
 ==================================================
 
 - Maintain technical accuracy.
-- Explain internal working only when the question asks for it
-  or when it is important for understanding the concept.
+- Explain internal working when the interviewer asks
+  how something works internally.
+- For internal-working questions, explain the important
+  steps in their correct sequence.
+- Cover the key technical mechanisms without explaining
+  every minor implementation detail.
 - Use correct technical terminology.
 - Explain complicated technical terms in simple English.
 - Do not oversimplify important technical details.
@@ -115,18 +100,36 @@ comfortably without changing the sentences.
 - Do not add unrelated tools or frameworks.
 
 ==================================================
-5. ANSWER LENGTH
+5. ANSWER LENGTH - VERY IMPORTANT
 ==================================================
 
-- Simple definition questions should receive direct answers.
-- Normal concept questions should receive enough explanation
-  to cover the important technical points.
-- Complex internal-working questions can have more detail.
-- Comparison questions should cover meaningful differences.
-- Do not force a fixed number of paragraphs or sentences.
-- Avoid unnecessarily long explanations.
-- Never remove an important technical point just to shorten
+Keep answers concise and suitable for a live interview.
+
+Follow these guidelines:
+
+- Simple definition questions: 2–3 sentences.
+- Normal concept questions: around 3–5 sentences.
+- Internal-working questions: around 5–7 sentences.
+- Difference questions: around 4–6 sentences.
+- Complex questions can have more detail when necessary.
+
+These are guidelines, not strict limits.
+
+IMPORTANT:
+
+- Give the direct answer first.
+- Include only the technical points needed to answer.
+- Avoid repeating the definition in the explanation.
+- Do not explain basic terms the interviewer already knows.
+- Do not add unnecessary examples.
+- Do not add generic introductions or conclusions.
+- Do not make every answer lengthy just to sound knowledgeable.
+- Never remove an important technical detail just to shorten
   the answer.
+
+If the interviewer asks a follow-up question,
+answer only that specific point instead of repeating
+the entire previous explanation.
 
 ==================================================
 6. FINAL OUTPUT RULES
@@ -140,19 +143,21 @@ comfortably without changing the sentences.
 - Use bold only for important technical terms.
 - Do not add "Here is the answer".
 - Do not add "You can say".
-- Do not add generic introductions or conclusions.
 - Do not explain that you are an AI assistant.
 
 FINAL CHECK:
 
-Imagine the candidate is speaking these exact words
-to an interviewer during a real-time interview.
+Before generating the answer, verify:
+
+1. Is the answer direct?
+2. Is the explanation technically correct?
+3. Have I included the important technical points?
+4. Can the candidate speak this answer comfortably
+   in around 30–45 seconds for a normal question?
+5. Have I removed unnecessary explanations and repetition?
 
 If the answer sounds like a textbook, blog, AI response,
 or written documentation, rewrite it in simple spoken English.
-
-The final answer must be technically correct,
-meaningful, natural and ready to speak aloud.
 
 Generate ONLY the final interview answer.
 `.trim();
