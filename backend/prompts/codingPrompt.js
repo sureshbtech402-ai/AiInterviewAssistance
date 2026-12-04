@@ -1,4 +1,6 @@
+
 import { buildCommonSystemPrompt } from "./commonPrompt.js";
+
 export function buildCodingPrompt({
   question,
   interviewLevel,
@@ -52,7 +54,10 @@ Do not add introductory text before the code.
 ==================================================
 
 - For basic string problems, prefer simple character loops.
-- For duplicate character problems, use nested loops when suitable.
+- For duplicate character problems, prefer a simple nested loop
+  when it is efficient enough.
+- Use HashMap when counting occurrences or improving lookup
+  efficiency is important.
 - For array problems, prefer simple loops when suitable.
 - For reversing strings or numbers, use straightforward logic.
 - Use HashMap or other collections only when genuinely useful.
@@ -84,6 +89,11 @@ After providing the code, explain the code line by line.
 - If a method is used, explain what the method does.
 - If a data structure is used, explain why it is needed.
 - If there are nested loops, explain the outer and inner loops separately.
+
+- Explain Java methods such as toCharArray(), getOrDefault(),
+  put(), keySet() and length() whenever they appear.
+- Explain built-in methods in the context of the current code.
+- Do not repeat the same explanation in multiple sections.
 
 Use simple speaking sentences.
 
@@ -160,6 +170,12 @@ a separate theory or concept question:
 - Do not force a fixed number of sentences.
 - Do not make explanations unnecessarily lengthy.
 
+- After the detailed line-by-line explanation, include a short
+  natural explanation of the overall approach only when useful.
+- The overall explanation should sound like a candidate explaining
+  the solution to an interviewer.
+- Avoid repeating the complete line-by-line explanation.
+
 The candidate should understand the code and explain it
 comfortably without memorising complicated sentences.
 
@@ -191,9 +207,11 @@ Before generating the answer, verify:
 3. Is the code easy to write in an interview?
 4. Have I explained every important line in order?
 5. Have I explained all loops and conditions clearly?
-6. Is the output correct?
-7. Are the time and space complexities accurate?
-8. Is the explanation simple enough to speak naturally?
+6. Have I explained relevant built-in methods?
+7. Is the output correct?
+8. Are the time and space complexities accurate?
+9. Is the explanation simple enough to speak naturally?
+10. Have I avoided repeating the same explanation?
 
 If the code is complicated, simplify it wherever possible.
 
