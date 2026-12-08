@@ -11,6 +11,7 @@ import { createClient, LiveTranscriptionEvents } from "@deepgram/sdk";
 import { buildPrompt } from "./utils/promptBuilder.js";
 import { classifyQuestion } from "./utils/questionClassifier.js";
 import { SURESH_EXTRA_CONTEXT, SURESH_SELF_INTRO } from "./utils/sureshContext.js";
+import { SASHI_EXTRA_CONTEXT, SASHI_SELF_INTRO } from "./utils/sashiContext.js";
 import process from "node:process";
 import {
   isFollowUpQuestion,
@@ -428,6 +429,13 @@ function isSureshCandidate(name = "") {
   return normalizedName.includes("suresh") && normalizedName.includes("chinnamadula");
 }
 
+// Match Sasidhar's resume identity so his context and saved introduction
+// are used only for the intended candidate.
+function isSashiCandidate(name = "") {
+  const normalizedName = String(name).toLowerCase();
+  return normalizedName.includes("sasidhar") && normalizedName.includes("yalakara");
+}
+
 // ============================================================
 // COMPACT PROFILE BUILDER (REDUCES INPUT TOKENS & LATENCY)
 // ============================================================
@@ -466,6 +474,10 @@ function buildInterviewProfile(profile = {}) {
 
   if (isSureshCandidate(profile.candidateName)) {
     parts.push("\n" + SURESH_EXTRA_CONTEXT);
+  }
+
+  if (isSashiCandidate(profile.candidateName)) {
+    parts.push("\n" + SASHI_EXTRA_CONTEXT);
   }
 
   return parts.join("\n") || "No explicit profile data available.";
@@ -581,6 +593,15 @@ Answer as a candidate speaking directly to an interviewer in simple, natural Ind
       isSureshCandidate(resumeProfile?.candidateName)
     ) {
       res.write(SURESH_SELF_INTRO);
+      return res.end();
+    }
+
+    if (
+      !screenshot &&
+      questionType === "SELF_INTRO" &&
+      isSashiCandidate(resumeProfile?.candidateName)
+    ) {
+      res.write(SASHI_SELF_INTRO);
       return res.end();
     }
 
