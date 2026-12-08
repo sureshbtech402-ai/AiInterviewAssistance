@@ -12,6 +12,7 @@ import { buildPrompt } from "./utils/promptBuilder.js";
 import { classifyQuestion } from "./utils/questionClassifier.js";
 import { SURESH_EXTRA_CONTEXT, SURESH_SELF_INTRO } from "./utils/sureshContext.js";
 import { SASHI_EXTRA_CONTEXT, SASHI_SELF_INTRO } from "./utils/sashiContext.js";
+import { ORACLE_DBA_INSTRUCTIONS } from "./utils/oracleDbaPrompt.js";
 import process from "node:process";
 import {
   isFollowUpQuestion,
@@ -540,7 +541,9 @@ app.post("/answer", async (req, res) => {
       ? "SCREENSHOT"
       : classifyQuestion(effectiveQuestion);
 
-    const prompt = screenshot
+    const isSashi = isSashiCandidate(resumeProfile?.candidateName);
+
+    let prompt = screenshot
       ? `Inspect the attached screenshot carefully along with the interviewer's question, if any.
 
 Answer as a candidate speaking directly to an interviewer in simple, natural Indian English.
@@ -560,6 +563,12 @@ Answer as a candidate speaking directly to an interviewer in simple, natural Ind
           interviewType,
           candidateRole,
         });
+
+    // Apply Oracle DBA-specific answer guidance only to Sasidhar Yalakara.
+    // Other candidates continue using the existing shared prompt unchanged.
+    if (isSashi && questionType !== "SELF_INTRO") {
+      prompt = `${prompt}\n\n${ORACLE_DBA_INSTRUCTIONS}`;
+    }
 
     if (!prompt) {
       return res.status(400).send("Unable to build interview prompt");
@@ -674,9 +683,22 @@ Generate only the interview answer. Do not say 'Here is the answer', 'You can sa
       SCREENSHOT: 900,
     };
 
+    // Give Sashi enough output space for ordered Oracle DBA commands,
+    // validation and rollback guidance without changing other candidates' limits.
+    const sashiMaxTokensByType = {
+      CODING: 1200,
+      PROJECT: 1100,
+      SCENARIO: 1600,
+      ARCHITECTURE: 1500,
+      CONCEPT: 1200,
+      SCREENSHOT: 1600,
+    };
+
     const maxTokens = screenshot
-      ? 900
-      : maxTokensByType[questionType] || 420;
+      ? (isSashi ? 1600 : 900)
+      : isSashi && questionType !== "SELF_INTRO"
+        ? (sashiMaxTokensByType[questionType] || 1200)
+        : (maxTokensByType[questionType] || 420);
 
     const openaiResponse = await fetch(
       "https://api.openai.com/v1/chat/completions",
