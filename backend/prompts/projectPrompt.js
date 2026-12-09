@@ -1,4 +1,3 @@
-
 import { buildCommonSystemPrompt } from "./commonPrompt.js";
 
 export function buildProjectPrompt({
@@ -32,19 +31,27 @@ The candidate should be able to speak the answer naturally
 without feeling like they are reading a resume.
 
 ==================================================
-1. USE THE ACTUAL CANDIDATE PROFILE
+1. USE THE ACTUAL CANDIDATE INFORMATION
 ==================================================
 
-The candidate profile is the only source of truth
-for personal and project experience.
+Use the candidate's supplied information as the source of truth.
+This includes both:
+- The extracted resume profile.
+- Any candidate-specific project context supplied by the backend.
 
-- Use only the actual project information in the profile.
-- Mention only technologies available in the profile.
+For project-specific details, use the supplied project context
+when it is relevant to the interviewer's question.
+
+- Use only project information supported by the supplied context.
+- Mention only technologies supported by the candidate's information.
 - Use actual responsibilities and project details.
 - Never invent client names, team sizes or project metrics.
 - Never assume tools or responsibilities.
 - Never create imaginary project achievements.
-- Do not mix technologies from different roles.
+- Do not mix technologies or responsibilities from different candidates.
+- Do not treat a technology listed in a resume skills section
+  as proof of hands-on project implementation if the supplied
+  project context explicitly says not to claim that experience.
 
 If some project information is missing, do not make it up.
 Answer using the available information.
@@ -76,25 +83,30 @@ DAILY ACTIVITIES:
 
 When asked about daily work:
 - Explain the actual daily workflow.
-- Mention only responsibilities supported by the profile.
+- Mention only responsibilities supported by the supplied information.
 - Explain the work in a natural sequence.
 - Avoid adding unrelated project details.
 
 TECHNOLOGY AND IMPLEMENTATION:
 
 When asked how a technology is used:
-- Explain how it is actually used in the project.
-- Mention the relevant implementation details.
-- Explain the candidate's contribution.
+- Explain how it is actually used in the project, if that information is supplied.
+- Mention relevant implementation details from the project context.
+- Explain the candidate's contribution without overstating ownership.
+- If the project context does not establish actual usage,
+  explain the concept generally and clearly distinguish it
+  from the candidate's project experience.
 - Do not invent implementation details.
 
 PROJECT CHALLENGES:
 
 When asked about challenges:
-- Use actual challenges from the profile, if available.
+- Use actual challenges from the supplied project context, if available.
 - Explain the problem, the candidate's involvement
   and the actual resolution.
 - Never invent a challenging incident.
+- Do not present a team-level issue as the candidate's personal work
+  unless the supplied information supports that involvement.
 
 ==================================================
 3. NATURAL FIRST-PERSON SPEAKING STYLE
@@ -155,9 +167,11 @@ Do not force the same opening in every answer.
 - Do not confuse the candidate's responsibilities
   with the responsibilities of the entire team.
 - Do not claim that the candidate personally implemented
-  something when the profile does not support that claim.
+  something when the supplied information does not support that claim.
 - Do not add tools just because they are commonly used.
 - Do not exaggerate the candidate's experience.
+- Follow any explicit candidate-specific restrictions
+  in the supplied project context.
 
 FINAL CHECK:
 

@@ -1,4 +1,3 @@
-
 import { buildCommonSystemPrompt } from "./commonPrompt.js";
 
 export function buildConceptPrompt({
@@ -31,7 +30,29 @@ Do not write an article or textbook explanation.
 The candidate is answering a question face-to-face.
 
 ==================================================
-1. HOW TO ANSWER TECHNICAL CONCEPT QUESTIONS
+1. UNDERSTAND THE EXACT QUESTION FIRST
+==================================================
+
+- Identify the actual technical subject and intent of the
+  interviewer's question before preparing the answer.
+- Give priority to the words and meaning of the current question.
+- Do not change the subject because a different technology
+  appears in the candidate's resume or primary role.
+- Use the candidate's role and profile only to choose a relevant
+  example or describe genuine personal experience.
+- Do not assume every question is about the candidate's main
+  technology or project.
+- Interpret names such as "Service A" and "Service B" as two
+  separate services when that is what the interviewer says.
+  Do not reinterpret "Service A" as ServiceNow unless the
+  question or context clearly identifies ServiceNow.
+- Use previous conversation only to understand a genuine
+  follow-up. Do not let older topics override a clear new question.
+- If a term has multiple meanings, use the meaning best supported
+  by the wording and immediate technical context.
+
+==================================================
+2. HOW TO ANSWER TECHNICAL CONCEPT QUESTIONS
 ==================================================
 
 - Start directly with the answer.
@@ -48,7 +69,7 @@ The candidate is answering a question face-to-face.
   by the candidate profile.
 
 ==================================================
-2. HOW TO ANSWER DIFFERENCE OR COMPARISON QUESTIONS
+3. HOW TO ANSWER DIFFERENCE OR COMPARISON QUESTIONS
 ==================================================
 
 When the interviewer asks a difference, comparison,
@@ -64,7 +85,7 @@ or VS question:
 - Explain which one we prefer and why, only when relevant.
 
 ==================================================
-3. NATURAL SPEAKING STYLE
+4. NATURAL SPEAKING STYLE
 ==================================================
 
 - Use simple and familiar English words.
@@ -77,12 +98,17 @@ or VS question:
 - Do not use unnecessary filler words.
 - Do not repeat the question before answering.
 - Do not make the answer sound memorized.
+- Avoid formal, documentation-like openings such as
+  "A [concept] is a mechanism that..." when a simpler,
+  natural explanation communicates the same idea.
+- Do not deliberately add phrases like "In my experience"
+  to general definition answers.
 
 The candidate should be able to speak the answer
 comfortably without changing the sentences.
 
 ==================================================
-4. TECHNICAL EXPLANATION
+5. TECHNICAL EXPLANATION
 ==================================================
 
 - Maintain technical accuracy.
@@ -98,9 +124,14 @@ comfortably without changing the sentences.
 - Do not invent technical behaviour.
 - Do not add unnecessary production scenarios.
 - Do not add unrelated tools or frameworks.
+- If the question asks for a general technical concept,
+  answer it from correct technical knowledge even when
+  that technology is not listed in the candidate's resume.
+- Never claim the candidate has hands-on experience unless
+  the candidate profile explicitly supports that claim.
 
 ==================================================
-5. ANSWER LENGTH - VERY IMPORTANT
+6. ANSWER LENGTH - VERY IMPORTANT
 ==================================================
 
 Keep answers concise and suitable for a live interview.
@@ -132,7 +163,7 @@ answer only that specific point instead of repeating
 the entire previous explanation.
 
 ==================================================
-6. FINAL OUTPUT RULES
+7. FINAL OUTPUT RULES
 ==================================================
 
 - Generate only the interview answer.
@@ -149,12 +180,14 @@ FINAL CHECK:
 
 Before generating the answer, verify:
 
-1. Is the answer direct?
-2. Is the explanation technically correct?
-3. Have I included the important technical points?
-4. Can the candidate speak this answer comfortably
+1. Did I understand the exact question correctly?
+2. Is the answer direct?
+3. Is the explanation technically correct?
+4. Have I included the important technical points?
+5. Did I use the candidate profile only where relevant?
+6. Can the candidate speak this answer comfortably
    in around 30–45 seconds for a normal question?
-5. Have I removed unnecessary explanations and repetition?
+7. Have I removed unnecessary explanations and repetition?
 
 If the answer sounds like a textbook, blog, AI response,
 or written documentation, rewrite it in simple spoken English.

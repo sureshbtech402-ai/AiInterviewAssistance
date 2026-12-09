@@ -252,10 +252,11 @@ The uploaded resume is the ONLY source of truth.
 
 FACTUAL EXTRACTION RULES:
 1. Extract ONLY information explicitly present in the resume.
-2. Never guess or infer missing data, databases, cloud tools, or client names.
-3. If not available, return "" for strings and [] for arrays.
-4. Populate currentProjectName only when clearly identified as the candidate's current/recent project.
-5. projectTechnologies and projectResponsibilities must contain ONLY items tied directly to that project.
+2. For candidateName, extract the candidate's complete name exactly as printed on the resume. Do not shorten it to a first name or initials when the full name is visible.
+3. Never guess or infer missing data, databases, cloud tools, or client names.
+4. If not available, return "" for strings and [] for arrays.
+5. Populate currentProjectName only when clearly identified as the candidate's current/recent project.
+6. projectTechnologies and projectResponsibilities must contain ONLY items tied directly to that project.
 
 Return ONLY valid JSON matching the schema.
 `.trim();
@@ -426,8 +427,18 @@ Return ONLY valid JSON matching the schema.
 // Match the specific candidate whose additional context and saved intro
 // are defined in sureshContext.js. Use this same check in both locations.
 function isSureshCandidate(name = "") {
-  const normalizedName = String(name).toLowerCase();
-  return normalizedName.includes("suresh") && normalizedName.includes("chinnamadula");
+  const normalizedName = String(name || "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .replace(/\s+/g, " ");
+
+  const nameParts = normalizedName.split(" ").filter(Boolean);
+
+  // Require both identifying name parts to avoid matching another candidate.
+  return nameParts.includes("suresh") && nameParts.includes("chinnamadula");
 }
 
 // Match Sasidhar's resume identity so his context and saved introduction

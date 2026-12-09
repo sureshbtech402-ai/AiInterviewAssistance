@@ -1,4 +1,3 @@
-
 function normalizeQuestion(question = "") {
   return String(question || "")
     .toLowerCase()
@@ -35,6 +34,8 @@ function containsAny(question, patterns = []) {
 }
 
 export function classifyQuestion(question = "") {
+  // Classification depends only on the interviewer's question.
+  // Candidate resume/role must not change the question category.
   const fullQ = normalizeQuestion(question);
   const latestQ = getLatestQuestionSegment(question) || fullQ;
 
@@ -280,6 +281,17 @@ export function classifyQuestion(question = "") {
     "service communication",
     "microservice communication",
     "how microservices communicate",
+    "how do services communicate",
+    "how do two services communicate",
+    "how do service a and service b communicate",
+    "service a and service b communicate",
+    "communication between services",
+    "communication between two services",
+    "communication between service a and service b",
+    "service to service communication",
+    "service-to-service communication",
+    "inter service communication",
+    "inter-service communication",
     "design a system",
     "how would you design",
   ];
@@ -339,5 +351,6 @@ export function classifyQuestion(question = "") {
   if (containsAny(latestQ, projectPatterns)) {
     return "PROJECT";
   }
+
   return "CONCEPT";
 }
