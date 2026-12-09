@@ -1,16 +1,18 @@
-
- // ==================================================
- // QUESTION NORMALIZATION
- // ==================================================
+// ==================================================
+// QUESTION NORMALIZATION
+// ==================================================
 
 function normalizeQuestion(question = "") {
-  return String(question || "")
+  return String(question ?? "")
+    .normalize("NFKC")
     .toLowerCase()
     .replace(/['’]s\b/g, " is")
     .replace(/['’]re\b/g, " are")
     .replace(/['’]ve\b/g, " have")
+    .replace(/['’]ll\b/g, " will")
+    .replace(/['’]d\b/g, " would")
     .replace(/n['’]t\b/g, " not")
-    .replace(/[^\w\s-]/g, " ")
+    .replace(/[^\p{L}\p{N}\s-]/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -18,10 +20,22 @@ function normalizeQuestion(question = "") {
 function stripLeadingFillers(normalized = "") {
   return normalized
     .replace(
-      /^(okay|ok|alright|all right|got it|fine|right|sure|yeah|yes|hmm|so|and)\s+/,
+      /^(?:(?:okay|ok|alright|all right|got it|fine|right|sure|yeah|yes|hmm|so|and)\s+)+/,
       ""
     )
     .trim();
+}
+
+function isCandidateMessage(item) {
+  return (
+    item?.role === "assistant" ||
+    item?.role === "candidate"
+  );
+}
+
+function isInterviewerMessage(item) {
+  return item?.role === "user" ||
+    item?.role === "interviewer";
 }
 
 // ==================================================
@@ -116,6 +130,15 @@ const FOLLOW_UP_PATTERNS = [
 const CONTEXT_PRONOUN_REGEX =
   /\b(it|this|that|them|those|both|there|same)\b/;
 
+function matchesFollowUpPattern(question, pattern) {
+  return (
+    question === pattern ||
+    question.startsWith(`${pattern} `) ||
+    question.includes(` ${pattern} `) ||
+    question.endsWith(` ${pattern}`)
+  );
+}
+
 // ==================================================
 // FOLLOW-UP QUESTION CHECK
 // ==================================================
@@ -127,7 +150,11 @@ export function isFollowUpQuestion(question = "", history = null) {
     return false;
   }
 
-  const hasContext = Array.isArray(history)
+  // A missing history argument is treated as unknown context.
+  // This preserves detection of explicit follow-up phrases when
+  // callers have not yet started passing conversation history.
+  const historyProvided = Array.isArray(history);
+  const hasContext = historyProvided
     ? hasEnoughFollowUpContext(history)
     : true;
 
@@ -135,18 +162,16 @@ export function isFollowUpQuestion(question = "", history = null) {
     return hasContext;
   }
 
-  const matchesPattern = FOLLOW_UP_PATTERNS.some(
-    (pattern) =>
-      q === pattern ||
-      q.startsWith(`${pattern} `) ||
-      q.includes(` ${pattern} `) ||
-      q.endsWith(` ${pattern}`)
+  const matchesPattern = FOLLOW_UP_PATTERNS.some((pattern) =>
+    matchesFollowUpPattern(q, pattern)
   );
 
   if (matchesPattern) {
     return hasContext;
   }
 
+  // Pronoun-based questions are only considered follow-ups when
+  // actual conversation context is available.
   const words = q.split(" ");
 
   if (
@@ -183,14 +208,19 @@ export function getRecentConversationHistory(history = [], limit = 4) {
     return [];
   }
 
-  const safeLimit = Math.max(1, Number(limit) || 4);
+  const parsedLimit = Number(limit);
+  const safeLimit = Number.isFinite(parsedLimit)
+    ? Math.max(1, Math.floor(parsedLimit))
+    : 4;
 
   return history
     .filter(
       (item) =>
         item &&
         typeof item === "object" &&
-        String(item.content || "").trim()
+        typeof item.content === "string" &&
+        item.content.trim() &&
+        (isInterviewerMessage(item) || isCandidateMessage(item))
     )
     .slice(-safeLimit);
 }
@@ -214,10 +244,9 @@ export function buildConversationHistory(history = [], limit = 4) {
         return "";
       }
 
-      const role =
-        item.role === "assistant" || item.role === "candidate"
-          ? "Candidate"
-          : "Interviewer";
+      const role = isCandidateMessage(item)
+        ? "Candidate"
+        : "Interviewer";
 
       return `${role}: ${content}`;
     })
@@ -244,25 +273,23 @@ export function buildInterviewContext(history = []) {
   let previousQuestion = "";
   let previousAnswer = "";
 
+  // Find the most recent completed interviewer-question /
+  // candidate-answer pair, rather than pairing unrelated messages.
   for (let i = recentHistory.length - 1; i >= 0; i--) {
-    const item = recentHistory[i];
+    const answerItem = recentHistory[i];
 
-    if (!item || !item.content) {
+    if (!isCandidateMessage(answerItem)) {
       continue;
     }
 
-    const content = String(item.content).trim();
+    for (let j = i - 1; j >= 0; j--) {
+      const questionItem = recentHistory[j];
 
-    if (
-      !previousAnswer &&
-      (item.role === "assistant" || item.role === "candidate")
-    ) {
-      previousAnswer = content;
-      continue;
-    }
-
-    if (!previousQuestion && item.role === "user") {
-      previousQuestion = content;
+      if (isInterviewerMessage(questionItem)) {
+        previousQuestion = String(questionItem.content || "").trim();
+        previousAnswer = String(answerItem.content || "").trim();
+        break;
+      }
     }
 
     if (previousQuestion && previousAnswer) {
@@ -295,11 +322,11 @@ function countQuestionAnswerPairs(history = []) {
       continue;
     }
 
-    if (item.role === "user") {
+    if (isInterviewerMessage(item)) {
       questions++;
     }
 
-    if (item.role === "assistant" || item.role === "candidate") {
+    if (isCandidateMessage(item)) {
       answers++;
     }
   }

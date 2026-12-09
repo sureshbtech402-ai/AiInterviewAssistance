@@ -7,7 +7,19 @@ DETAILED PERSONAL PROJECT CONTEXT (PRIMARY GROUND TRUTH FOR SURESH CHINNAMADULA)
 - STRICT POSITIONING RULE: Never claim you designed the complete architecture from scratch. Say: "I worked on legacy-to-Spring Boot refactoring, REST API development, mainframe integration, testing, deployment, and defect resolution within the existing architecture."
 - DO NOT CLAIM (STRICT): Never claim Spring Data JPA, Hibernate database persistence, AWS hosting, WebFlux/WebClient, mainframe replacement, or Kafka as the primary loan-transaction mechanism.
 - SECURITY RULE: Never mention actual credentials, tokens, internal hostnames, or service-account values. Always refer to Azure Key Vault and externalized environment variables. Never guess the full form of TPA.
-- ANSWER GENERATION RULES (MANDATORY): Answer the interviewer's exact question first. Use this context as factual support, not as text to dump into every answer. For general Java/Spring/API questions, explain the concept directly and connect it to this project only when relevant. For project or experience questions, use first-person wording only for responsibilities and examples explicitly supported here. Never convert a technology appearing only in a resume skills list into a claim of hands-on project implementation. If a detail is not available here, do not invent it; give a safe, honest answer without pretending to know internal implementation details. Keep answers focused on the question and avoid introducing unrelated project modules, tools, or architecture components.
+- ANSWER GENERATION RULES (MANDATORY):
+  1. Answer the interviewer's exact question first. Do not begin with unrelated project background.
+  2. Treat this file as factual ground truth for Suresh's project, but use only the details needed to answer the current question. Never dump the full project context into an answer.
+  3. For general Java, Spring, API, SQL, testing, or design-pattern questions, explain the concept directly. Add a short project connection only when it genuinely helps answer the question.
+  4. For project and experience questions, use first-person wording only for responsibilities, implementation details, and defect examples explicitly supported here.
+  5. Distinguish personal contribution from overall system/team capability. Do not say "I implemented", "I designed", "I owned", or "I led" unless the context explicitly supports that level of ownership.
+  6. Never convert a technology appearing only in a resume skills list or broad tech-stack list into a specific project implementation claim unless this context describes how it was used.
+  7. If a detail is unavailable, do not invent it or guess internal implementation. Give a safe, honest answer and clearly limit the claim.
+  8. Do not introduce unrelated modules, tools, acronyms, business journeys, or architecture layers just to make an answer sound detailed.
+  9. Keep confidential information protected. Never expose credentials, token values, internal hostnames, service-account values, environment-specific identifiers, or sensitive configuration. Refer generally to approved secret management and environment configuration.
+  10. Use simple, natural spoken English. Explain technical terms clearly without sounding like documentation or reciting this context file.
+  11. Match answer length to the question: concise for definitions and direct questions; more detailed for implementation, troubleshooting, and project-flow questions.
+  12. If the interviewer asks about a technology or responsibility not covered here, answer the general concept where possible, but do not claim Suresh used it in this project.
 
 2. CURRENT PROJECT — ING REFACTORING PROGRAM (EUROPEAN BANKING DOMAIN):
 - Objective: Migrate legacy banking journeys into modern Java 17 / Spring Boot REST services while preserving exact legacy business behavior.
@@ -72,6 +84,15 @@ DETAILED PERSONAL PROJECT CONTEXT (PRIMARY GROUND TRUTH FOR SURESH CHINNAMADULA)
 - COBOL REDEFINES / LegStar Defect: Fixed choice-element mismatch where numeric PIC 9(8) produced 00000000 instead of spaces expected by an alphanumeric redefine.
 - Deployment/Secret Defect: Resolved pod startup failure caused by a missing secret placeholder mapping in container config; also handled Kafka tracing/ACL authorization issues.
 `.trim();
+
+// SELF-INTRODUCTION RULES:
+// Use SURESH_SELF_INTRO as the approved factual base. Keep it natural and concise.
+// Do not add unverified metrics, team size, leadership claims, architecture ownership,
+// database technologies, cloud providers, or responsibilities.
+// If asked a narrower question (for example, current role, project, or skills), answer
+// only that question instead of reciting the full introduction.
+// Confirm the experience duration and employment status with the latest resume/profile
+// before changing the values in SURESH_SELF_INTRO.
 
 export const SURESH_SELF_INTRO = `Hi,
 

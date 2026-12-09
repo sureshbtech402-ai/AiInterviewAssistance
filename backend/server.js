@@ -424,28 +424,39 @@ Return ONLY valid JSON matching the schema.
   }
 });
 
-// Match the specific candidate whose additional context and saved intro
-// are defined in sureshContext.js. Use this same check in both locations.
-function isSureshCandidate(name = "") {
-  const normalizedName = String(name || "")
+// Normalize names consistently before applying candidate-specific context.
+// Matching complete name tokens avoids accidental substring matches.
+function normalizeCandidateName(name = "") {
+  return String(name || "")
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .trim()
     .replace(/\s+/g, " ");
-
-  const nameParts = normalizedName.split(" ").filter(Boolean);
-
-  // Require both identifying name parts to avoid matching another candidate.
-  return nameParts.includes("suresh") && nameParts.includes("chinnamadula");
 }
 
-// Match Sasidhar's resume identity so his context and saved introduction
-// are used only for the intended candidate.
+function getCandidateType(name = "") {
+  const nameParts = normalizeCandidateName(name).split(" ").filter(Boolean);
+
+  const matchesSuresh =
+    nameParts.includes("suresh") && nameParts.includes("chinnamadula");
+  const matchesSashi =
+    nameParts.includes("sasidhar") && nameParts.includes("yalakara");
+
+  // If a profile somehow contains both identities, apply neither context.
+  // This prevents one candidate's instructions from contaminating another.
+  if (matchesSuresh && !matchesSashi) return "SURESH";
+  if (matchesSashi && !matchesSuresh) return "SASHI";
+  return "UNKNOWN";
+}
+
+function isSureshCandidate(name = "") {
+  return getCandidateType(name) === "SURESH";
+}
+
 function isSashiCandidate(name = "") {
-  const normalizedName = String(name).toLowerCase();
-  return normalizedName.includes("sasidhar") && normalizedName.includes("yalakara");
+  return getCandidateType(name) === "SASHI";
 }
 
 // ============================================================
@@ -484,11 +495,11 @@ function buildInterviewProfile(profile = {}) {
     parts.push(`Achievements: ${profile.achievements.join("; ")}`);
   }
 
-  if (isSureshCandidate(profile.candidateName)) {
-    parts.push("\n" + SURESH_EXTRA_CONTEXT);
-  }
+  const candidateType = getCandidateType(profile.candidateName);
 
-  if (isSashiCandidate(profile.candidateName)) {
+  if (candidateType === "SURESH") {
+    parts.push("\n" + SURESH_EXTRA_CONTEXT);
+  } else if (candidateType === "SASHI") {
     parts.push("\n" + SASHI_EXTRA_CONTEXT);
   }
 
@@ -552,7 +563,8 @@ app.post("/answer", async (req, res) => {
       ? "SCREENSHOT"
       : classifyQuestion(effectiveQuestion);
 
-    const isSashi = isSashiCandidate(resumeProfile?.candidateName);
+    const candidateType = getCandidateType(resumeProfile?.candidateName);
+    const isSashi = candidateType === "SASHI";
 
     let prompt = screenshot
       ? `Inspect the attached screenshot carefully along with the interviewer's question, if any.

@@ -1,18 +1,39 @@
+// ==================================================
+// QUESTION NORMALIZATION
+// ==================================================
+
 function normalizeQuestion(question = "") {
-  return String(question || "")
+  return String(question ?? "")
+    .normalize("NFKC")
     .toLowerCase()
-    .replace(/[^\w\s-]/g, " ")
+    .replace(/['’]s\b/g, " is")
+    .replace(/['’]re\b/g, " are")
+    .replace(/['’]ve\b/g, " have")
+    .replace(/['’]ll\b/g, " will")
+    .replace(/['’]d\b/g, " would")
+    .replace(/n['’]t\b/g, " not")
+    .replace(/[^\p{L}\p{N}\s-]/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
 
-function getLatestQuestionSegment(rawQuestion = "") {
-  const cleaned = String(rawQuestion || "").trim();
-  if (!cleaned) return "";
+// ==================================================
+// LATEST QUESTION SEGMENT
+// ==================================================
 
+function getLatestQuestionSegment(rawQuestion = "") {
+  const cleaned = String(rawQuestion ?? "").trim();
+
+  if (!cleaned) {
+    return "";
+  }
+
+  // The transcription may contain more than one sentence.
+  // Classify the latest one or two segments to avoid old topics
+  // dominating the current interviewer question.
   const parts = cleaned
     .split(/(?<=[?.!\n])\s+/)
-    .map((p) => p.trim())
+    .map((part) => part.trim())
     .filter(Boolean);
 
   if (parts.length <= 2) {
@@ -22,26 +43,51 @@ function getLatestQuestionSegment(rawQuestion = "") {
   return normalizeQuestion(parts.slice(-2).join(" "));
 }
 
+// ==================================================
+// PATTERN MATCHING
+// ==================================================
+
+function escapeRegex(value = "") {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 function containsAny(question, patterns = []) {
+  if (!question) {
+    return false;
+  }
+
   return patterns.some((pattern) => {
-    if (pattern.includes(" ") || pattern.includes("-")) {
-      return question.includes(pattern);
+    const normalizedPattern = normalizeQuestion(pattern);
+
+    if (!normalizedPattern) {
+      return false;
     }
 
-    const regex = new RegExp(`\\b${pattern}\\b`, "i");
+    // Match complete words/phrases. This avoids accidental matches
+    // inside unrelated words while still supporting multi-word phrases.
+    const regex = new RegExp(
+      `(?:^|\\s)${escapeRegex(normalizedPattern)}(?:\\s|$)`,
+      "i"
+    );
+
     return regex.test(question);
   });
 }
+
+// ==================================================
+// QUESTION CLASSIFICATION
+// ==================================================
 
 export function classifyQuestion(question = "") {
   // Classification depends only on the interviewer's question.
   // Candidate resume/role must not change the question category.
   const fullQ = normalizeQuestion(question);
-  const latestQ = getLatestQuestionSegment(question) || fullQ;
 
   if (!fullQ) {
     return "CONCEPT";
   }
+
+  const latestQ = getLatestQuestionSegment(question) || fullQ;
 
   // 1. SELF INTRODUCTION
 
@@ -76,6 +122,8 @@ export function classifyQuestion(question = "") {
   }
 
   // 2. CODING QUESTIONS
+  // Prefer an explicit coding action or implementation request.
+  // A bare concept name such as "palindrome" should remain CONCEPT.
 
   const codingPatterns = [
     "write code",
@@ -111,6 +159,9 @@ export function classifyQuestion(question = "") {
     "implement this in",
     "implement the code",
     "implementation code",
+    "implement binary search",
+    "implement linear search",
+    "implement palindrome",
     "give me the syntax",
     "show me the syntax",
     "write syntax",
@@ -126,15 +177,23 @@ export function classifyQuestion(question = "") {
     "duplicates in string",
     "remove duplicate",
     "remove duplicates",
-    "palindrome",
-    "anagram",
-    "fibonacci",
-    "factorial",
-    "prime number",
-    "binary search",
-    "linear search",
+    "check palindrome",
+    "check whether palindrome",
+    "check anagram",
+    "check whether anagram",
+    "find fibonacci",
+    "print fibonacci",
+    "fibonacci series",
+    "find factorial",
+    "calculate factorial",
+    "check prime number",
+    "find prime numbers",
+    "print prime numbers",
+    "binary search in",
+    "linear search in",
     "sort an array",
     "sort the array",
+    "sort array",
     "merge arrays",
     "find maximum",
     "find minimum",
@@ -171,7 +230,77 @@ export function classifyQuestion(question = "") {
     return "CODING";
   }
 
-  // 3. SCENARIO QUESTIONS
+  // 3. ARCHITECTURE QUESTIONS
+  // Check explicit design/architecture intent before broad scenario phrases.
+  // This helps "How would you design a system?" route to ARCHITECTURE.
+
+  const architecturePatterns = [
+    "from scratch",
+    "step by step setup",
+    "step by step architecture",
+    "how do you build from scratch",
+    "how to build from scratch",
+    "how to create from scratch",
+    "explain from scratch",
+    "how you created from scratch",
+    "start from scratch",
+    "end to end setup",
+    "how to setup",
+    "how to set up",
+    "how do you setup",
+    "how do you set up",
+    "how to develop from scratch",
+    "system design",
+    "high level design",
+    "low level design",
+    "hld",
+    "lld",
+    "system architecture",
+    "application architecture",
+    "software architecture",
+    "project architecture",
+    "framework architecture",
+    "architecture of your project",
+    "explain the architecture",
+    "explain your architecture",
+    "how is your application designed",
+    "framework design",
+    "selenium framework",
+    "bdd framework",
+    "request flow",
+    "request-response flow",
+    "application flow",
+    "api flow",
+    "end to end flow",
+    "service communication",
+    "microservice communication",
+    "how microservices communicate",
+    "how do services communicate",
+    "how do two services communicate",
+    "how do service a and service b communicate",
+    "service a and service b communicate",
+    "communication between services",
+    "communication between two services",
+    "communication between service a and service b",
+    "service to service communication",
+    "service-to-service communication",
+    "inter service communication",
+    "inter-service communication",
+    "design a system",
+    "design the system",
+    "how would you design",
+    "how will you design",
+    "design an application",
+    "design an architecture",
+    "propose an architecture",
+    "application design",
+  ];
+
+  if (containsAny(latestQ, architecturePatterns)) {
+    return "ARCHITECTURE";
+  }
+
+  // 4. SCENARIO QUESTIONS
 
   const scenarioPatterns = [
     "if any bug",
@@ -236,68 +365,6 @@ export function classifyQuestion(question = "") {
 
   if (containsAny(latestQ, scenarioPatterns)) {
     return "SCENARIO";
-  }
-
-  // 4. ARCHITECTURE QUESTIONS
-
-  const architecturePatterns = [
-    "from scratch",
-    "step by step setup",
-    "step by step architecture",
-    "how do you build from scratch",
-    "how to build from scratch",
-    "how to create from scratch",
-    "explain from scratch",
-    "how you created from scratch",
-    "start from scratch",
-    "end to end setup",
-    "how to setup",
-    "how to set up",
-    "how do you setup",
-    "how do you set up",
-    "how to develop from scratch",
-    "system design",
-    "high level design",
-    "low level design",
-    "hld",
-    "lld",
-    "system architecture",
-    "application architecture",
-    "software architecture",
-    "project architecture",
-    "framework architecture",
-    "architecture of your project",
-    "explain the architecture",
-    "explain your architecture",
-    "how is your application designed",
-    "framework design",
-    "selenium framework",
-    "bdd framework",
-    "request flow",
-    "request-response flow",
-    "application flow",
-    "api flow",
-    "end to end flow",
-    "service communication",
-    "microservice communication",
-    "how microservices communicate",
-    "how do services communicate",
-    "how do two services communicate",
-    "how do service a and service b communicate",
-    "service a and service b communicate",
-    "communication between services",
-    "communication between two services",
-    "communication between service a and service b",
-    "service to service communication",
-    "service-to-service communication",
-    "inter service communication",
-    "inter-service communication",
-    "design a system",
-    "how would you design",
-  ];
-
-  if (containsAny(latestQ, architecturePatterns)) {
-    return "ARCHITECTURE";
   }
 
   // 5. PROJECT QUESTIONS
