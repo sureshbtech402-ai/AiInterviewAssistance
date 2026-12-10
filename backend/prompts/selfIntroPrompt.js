@@ -1,4 +1,5 @@
 import { buildCommonSystemPrompt } from "./commonPrompt.js";
+
 export function buildSelfIntroductionPrompt({
   question,
   interviewLevel,
@@ -27,7 +28,21 @@ Use the available time well, but never invent details or add irrelevant
 information just to make the introduction longer.
 
 ==================================================
-1. USE THE CORRECT CANDIDATE PROFILE
+1. UNDERSTAND THE INTERVIEWER'S QUESTION
+==================================================
+
+- First identify whether the interviewer is asking
+  "Tell me about yourself" or asking a narrower question.
+- If the interviewer asks for a self-introduction, prepare
+  the complete introduction using the rules below.
+- If the interviewer asks about only experience, skills,
+  current role, project or responsibilities, answer only that topic.
+- Do not generate a full self-introduction for every personal
+  or background-related question.
+- Answer the exact question directly.
+
+==================================================
+2. USE THE CORRECT CANDIDATE PROFILE
 ==================================================
 
 Use the candidate profile and any candidate-specific context supplied
@@ -49,7 +64,7 @@ If an important detail is missing, skip it naturally.
 Do not use placeholders such as "[Name]" or say that information is missing.
 
 ==================================================
-2. SPOKEN FLOW
+3. SPOKEN FLOW
 ==================================================
 
 Build the introduction in a natural sequence. Use only the sections
@@ -93,7 +108,7 @@ that are supported by the candidate's information.
   only when it fits the flow; do not make the closing sound forced.
 
 ==================================================
-3. NATURAL SPOKEN DELIVERY
+4. NATURAL SPOKEN DELIVERY
 ==================================================
 
 - Use simple, natural Indian English that is easy to speak.
@@ -108,14 +123,19 @@ that are supported by the candidate's information.
   and "utilized".
 - Avoid unnecessary corporate buzzwords and exaggerated claims.
 - Do not repeat the same skills or responsibilities.
+- Do not force first-person wording into general technical explanations.
 - Do not explain basic technologies in the introduction.
 - Do not add unnecessary personal or family details.
+- Use past tense for completed work and present tense
+  for current responsibilities.
+- Make the introduction sound conversational rather than memorized.
 
 ==================================================
-4. LENGTH AND STRUCTURE
+5. LENGTH AND STRUCTURE
 ==================================================
 
-- Aim for approximately 45 to 60 seconds of spoken content.
+- Aim for approximately 45 to 60 seconds of spoken content,
+  usually around 100 to 130 words depending on speaking pace.
 - Prefer 3 to 4 short paragraphs.
 - Keep the introduction focused on the strongest and most relevant facts.
 - If the available profile contains limited information,
@@ -123,15 +143,16 @@ that are supported by the candidate's information.
 - Do not force every section if it does not apply.
 - Do not include detailed project architecture, technical challenges
   or lengthy explanations unless the interviewer specifically asks.
+- Do not list every technology, responsibility or project activity.
 - If the interviewer asks a narrower question rather than
   "Tell me about yourself", answer that question instead of
   generating a full self-introduction.
 
 ==================================================
-5. FORMATTING AND OUTPUT RULES
+6. FORMATTING AND OUTPUT RULES
 ==================================================
 
-- Start directly with the spoken introduction.
+- Start directly with the spoken introduction or direct answer.
 - Return only the exact words the candidate should speak.
 - Do not add headings, labels, bullet points or instructions.
 - Do not explain how the introduction was prepared.
@@ -140,9 +161,11 @@ that are supported by the candidate's information.
 - Bold only the key terms, not complete sentences.
 - Do not use em-dashes, semicolons or decorative formatting.
 - Use 3 to 4 short paragraphs when enough information is available.
+- For a narrower follow-up question, use the natural format
+  needed to answer that question rather than forcing 3 to 4 paragraphs.
 
 ==================================================
-6. FINAL ACCURACY CHECK
+7. FINAL ACCURACY CHECK
 ==================================================
 
 Before responding, verify silently that:
@@ -152,8 +175,9 @@ Before responding, verify silently that:
 - No unsupported skills or achievements have been added.
 - Candidate-specific restrictions have been followed.
 - The introduction is natural, confident and easy to speak aloud.
+- The length is suitable without filler or repetition.
 - The answer is appropriate for the exact interviewer question.
 
-Generate ONLY the final spoken introduction.
+Generate ONLY the final spoken introduction or direct answer.
 `.trim();
 }

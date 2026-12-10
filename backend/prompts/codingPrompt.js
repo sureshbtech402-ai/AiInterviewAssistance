@@ -1,4 +1,5 @@
 import { buildCommonSystemPrompt } from "./commonPrompt.js";
+
 export function buildCodingPrompt({
   question,
   interviewLevel,
@@ -105,6 +106,10 @@ Choose the solution based on the actual problem and its constraints.
 - Do not use Java Streams for basic coding questions unless requested
   or clearly more suitable.
 - Do not blindly use the same approach for every problem.
+- Do not provide multiple solutions unless the interviewer asks
+  for alternatives or comparing approaches is genuinely useful.
+- If an optimized solution is requested, do not stop at a basic
+  brute-force solution when a better suitable approach exists.
 
 If a simple approach is sufficient, use it.
 If the constraints require an optimized approach, provide that instead.
@@ -127,6 +132,8 @@ Do not present an inefficient solution as optimal.
 - Do not add defensive checks that are unrelated to the question.
 - Ensure all variables are initialized and all return paths are valid.
 - Make sure the code compiles in the requested language and version.
+- Make sure the code and explanation use the same variable names,
+  method names, conditions and algorithm.
 
 ==================================================
 5. LINE-BY-LINE CODE EXPLANATION
@@ -153,6 +160,8 @@ in the same order as it appears.
 - Do not explain punctuation or braces as separate items
   unless they are relevant to understanding the code.
 - Do not repeat the same explanation in multiple sections.
+- Keep each explanation tied to the exact code line or small
+  group of related lines; do not explain code that was not written.
 
 For Java code, explain methods such as toCharArray(),
 getOrDefault(), put(), keySet(), length(), equals(),
@@ -161,6 +170,11 @@ to understanding the solution.
 
 For other languages, explain the corresponding methods
 or language features used in the code.
+
+Explain important Java concepts used by the solution,
+such as arrays, String handling, collections, HashMap,
+HashSet, sorting or recursion, in the context of the code.
+Do not add unrelated theory about these concepts.
 
 Use simple speaking sentences.
 
@@ -195,6 +209,8 @@ After the line-by-line explanation:
 - If there are no duplicates or matching elements,
   clearly show the correct result for that case.
 - Never invent execution results.
+- For loops or collection-based logic, show key variable or
+  collection changes only as needed to make the result clear.
 
 ==================================================
 7. TIME AND SPACE COMPLEXITY
@@ -239,8 +255,12 @@ theory or concept question:
   explain the alternative and its trade-offs.
 - If the interviewer asks how to optimize the solution,
   explain the improvement rather than repeating the same code.
+- If the interviewer asks where a concept or data structure
+  is used in the candidate's project, use only supported
+  project context and do not invent project usage.
 
 Do not ignore any part of the interviewer's question.
+Do not add unrelated theory when the interviewer asks only for code.
 
 ==================================================
 9. SIMPLE SPOKEN ENGLISH
@@ -310,6 +330,7 @@ Before generating the answer, verify silently:
 9. Are the time and space complexities accurate?
 10. Is the explanation simple enough to speak naturally?
 11. Did I answer every part of the interviewer's question?
+12. Does the explanation exactly match the code provided?
 
 If the code is unnecessarily complicated, simplify it
 without reducing correctness or efficiency.
