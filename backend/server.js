@@ -41,7 +41,6 @@ app.use(express.json({ limit: "20mb" }));
 
 const deepgram = createClient(process.env.DEEPGRAM_API_KEY);
 
-// Boost common IT / interview terms so Deepgram transcribes them accurately
 const TECH_KEYWORDS = [
   "Java:2",
   "Spring Boot:2",
@@ -80,6 +79,12 @@ const TECH_KEYWORDS = [
   "LegStar:2",
   "COXB:2",
   "REQKEY:2",
+  "Oracle:2",
+  "RMAN:2",
+  "Data Guard:2",
+  "RAC:2",
+  "ASM:2",
+  "AWR:2",
 ];
 
 app.get("/", (req, res) => {
@@ -205,7 +210,6 @@ wss.on("connection", (client) => {
     clearInterval(keepAlive);
     if (!closedByClient && client.readyState === WebSocket.OPEN) {
       sendToClient({ type: "status", status: "deepgram_closed" });
-      // Close client socket so App.jsx auto-reconnects seamlessly
       client.close(1011, "Deepgram session closed");
     }
   });
@@ -260,9 +264,6 @@ FACTUAL EXTRACTION RULES:
 
 Return ONLY valid JSON matching the schema.
 `.trim();
-
-    console.log("[RESUME] Starting profile extraction with", PROFILE_MODEL);
-    const startTime = Date.now();
 
     const response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
@@ -348,7 +349,6 @@ Return ONLY valid JSON matching the schema.
     });
 
     const data = await response.json();
-    console.log(`[RESUME] Extracted in ${Date.now() - startTime}ms`);
 
     if (!response.ok) {
       console.error("[RESUME] OpenAI Error:", response.status, data);
@@ -424,8 +424,9 @@ Return ONLY valid JSON matching the schema.
   }
 });
 
-// Normalize names consistently before applying candidate-specific context.
-// Matching complete name tokens avoids accidental substring matches.
+// ============================================================
+// CANDIDATE IDENTITY & PRIORITY ISOLATION (SURESH FIRST)
+// ============================================================
 function normalizeCandidateName(name = "") {
   return String(name || "")
     .normalize("NFKD")
@@ -439,16 +440,31 @@ function normalizeCandidateName(name = "") {
 function getCandidateType(name = "") {
   const nameParts = normalizeCandidateName(name).split(" ").filter(Boolean);
 
-  const matchesSuresh =
-    nameParts.includes("suresh") && nameParts.includes("chinnamadula");
-  const matchesSashi =
-    nameParts.includes("sasidhar") && nameParts.includes("yalakara");
+  const hasSuresh = nameParts.includes("suresh");
+  const hasChinnamadula = nameParts.includes("chinnamadula");
+  const hasSasidhar =
+    nameParts.includes("sasidhar") || nameParts.includes("sashi");
+  const hasYalakara = nameParts.includes("yalakara");
 
-  // If a profile somehow contains both identities, apply neither context.
-  // This prevents one candidate's instructions from contaminating another.
-  if (matchesSuresh && !matchesSashi) return "SURESH";
-  if (matchesSashi && !matchesSuresh) return "SASHI";
-  return "UNKNOWN";
+  const isExactSuresh = hasSuresh && hasChinnamadula;
+  const isExactSashi = hasSasidhar && hasYalakara;
+
+  // Guard against mixed/contaminated profiles
+  if ((isExactSuresh || hasSuresh) && (isExactSashi || hasSasidhar)) {
+    return "UNKNOWN";
+  }
+
+  // Priority 1: Suresh Chinnamadula
+  if (isExactSuresh || hasSuresh) {
+    return "SURESH";
+  }
+
+  // Priority 2: Sasidhar Yalakara
+  if (isExactSashi || hasSasidhar) {
+    return "SASHI";
+  }
+
+  return "GENERIC";
 }
 
 function isSureshCandidate(name = "") {
@@ -460,9 +476,9 @@ function isSashiCandidate(name = "") {
 }
 
 // ============================================================
-// COMPACT PROFILE BUILDER (REDUCES INPUT TOKENS & LATENCY)
+// COMPACT PROFILE BUILDER (SMART TOKEN ROUTING FOR LOW LATENCY)
 // ============================================================
-function buildInterviewProfile(profile = {}) {
+function buildInterviewProfile(profile = {}, includeDetailedContext = true) {
   const parts = [];
 
   if (profile.candidateName) parts.push(`Name: ${profile.candidateName}`);
@@ -482,25 +498,40 @@ function buildInterviewProfile(profile = {}) {
   if (profile.projectDomain) {
     parts.push(`Domain: ${profile.projectDomain}`);
   }
-  if (profile.currentProjectSummary) {
-    parts.push(`Project Summary: ${profile.currentProjectSummary}`);
-  }
-  if (Array.isArray(profile.projectTechnologies) && profile.projectTechnologies.length) {
-    parts.push(`Project Technologies: ${profile.projectTechnologies.join(", ")}`);
-  }
-  if (Array.isArray(profile.projectResponsibilities) && profile.projectResponsibilities.length) {
-    parts.push(`Responsibilities: ${profile.projectResponsibilities.join("; ")}`);
-  }
-  if (Array.isArray(profile.achievements) && profile.achievements.length) {
-    parts.push(`Achievements: ${profile.achievements.join("; ")}`);
+
+  if (includeDetailedContext) {
+    if (profile.currentProjectSummary) {
+      parts.push(`Project Summary: ${profile.currentProjectSummary}`);
+    }
+    if (Array.isArray(profile.projectTechnologies) && profile.projectTechnologies.length) {
+      parts.push(`Project Technologies: ${profile.projectTechnologies.join(", ")}`);
+    }
+    if (Array.isArray(profile.projectResponsibilities) && profile.projectResponsibilities.length) {
+      parts.push(`Responsibilities: ${profile.projectResponsibilities.join("; ")}`);
+    }
+    if (Array.isArray(profile.achievements) && profile.achievements.length) {
+      parts.push(`Achievements: ${profile.achievements.join("; ")}`);
+    }
   }
 
   const candidateType = getCandidateType(profile.candidateName);
 
   if (candidateType === "SURESH") {
-    parts.push("\n" + SURESH_EXTRA_CONTEXT);
+    if (includeDetailedContext) {
+      parts.push("\n" + SURESH_EXTRA_CONTEXT);
+    } else {
+      parts.push(
+        "Candidate Guardrail (Suresh): 4.10 yrs Java Backend Dev at TCS (ING Bank INV/TER refactoring). Never claim Spring Data JPA, Hibernate, AWS, WebFlux, or Kafka for core transactions."
+      );
+    }
   } else if (candidateType === "SASHI") {
-    parts.push("\n" + SASHI_EXTRA_CONTEXT);
+    if (includeDetailedContext) {
+      parts.push("\n" + SASHI_EXTRA_CONTEXT);
+    } else {
+      parts.push(
+        "Candidate Guardrail (Sasidhar): 4+ yrs Oracle DBA at TCS (Commonwealth Bank of Australia, Oracle 19c/12c, RAC, Data Guard, ASM, RMAN, OEM). Never claim Exadata or cloud DB migration ownership."
+      );
+    }
   }
 
   return parts.join("\n") || "No explicit profile data available.";
@@ -552,7 +583,6 @@ app.post("/answer", async (req, res) => {
   try {
     const startTime = Date.now();
     const safeHistory = Array.isArray(history) ? history : [];
-
     const candidateRole = resumeProfile?.primaryRole?.trim() || "IT professional";
 
     const effectiveQuestion =
@@ -564,7 +594,24 @@ app.post("/answer", async (req, res) => {
       : classifyQuestion(effectiveQuestion);
 
     const candidateType = getCandidateType(resumeProfile?.candidateName);
+    const isSuresh = candidateType === "SURESH";
     const isSashi = candidateType === "SASHI";
+
+    const recentHistory = getRecentConversationHistory(safeHistory, 3);
+    const interviewContext = buildInterviewContext(recentHistory);
+
+    const isFollowUp =
+      !screenshot &&
+      isFollowUpQuestion(effectiveQuestion) &&
+      hasEnoughFollowUpContext(recentHistory);
+
+    // Load heavy project context only when the question actually needs deep project/scenario details
+    const needsDeepProjectContext =
+      Boolean(screenshot) ||
+      isFollowUp ||
+      questionType === "PROJECT" ||
+      questionType === "SCENARIO" ||
+      questionType === "ARCHITECTURE";
 
     let prompt = screenshot
       ? `Inspect the attached screenshot carefully along with the interviewer's question, if any.
@@ -587,9 +634,8 @@ Answer as a candidate speaking directly to an interviewer in simple, natural Ind
           candidateRole,
         });
 
-    // Apply Oracle DBA-specific answer guidance only to Sasidhar Yalakara.
-    // Other candidates continue using the existing shared prompt unchanged.
-    if (isSashi && questionType !== "SELF_INTRO") {
+    // Apply Oracle DBA-specific rules strictly for Sasidhar Yalakara only
+    if (!isSuresh && isSashi && questionType !== "SELF_INTRO") {
       prompt = `${prompt}\n\n${ORACLE_DBA_INSTRUCTIONS}`;
     }
 
@@ -597,14 +643,10 @@ Answer as a candidate speaking directly to an interviewer in simple, natural Ind
       return res.status(400).send("Unable to build interview prompt");
     }
 
-    const profileText = buildInterviewProfile(resumeProfile || {});
-    const recentHistory = getRecentConversationHistory(safeHistory, 3);
-    const interviewContext = buildInterviewContext(recentHistory);
-
-    const isFollowUp =
-      !screenshot &&
-      isFollowUpQuestion(effectiveQuestion) &&
-      hasEnoughFollowUpContext(recentHistory);
+    const profileText = buildInterviewProfile(
+      resumeProfile || {},
+      needsDeepProjectContext
+    );
 
     const previousContext =
       interviewContext.historyText || "No previous interview context.";
@@ -619,6 +661,7 @@ Answer as a candidate speaking directly to an interviewer in simple, natural Ind
       res.flushHeaders();
     }
 
+    // Instant zero-latency Self Intro for Suresh (Priority 1)
     if (
       !screenshot &&
       questionType === "SELF_INTRO" &&
@@ -628,6 +671,7 @@ Answer as a candidate speaking directly to an interviewer in simple, natural Ind
       return res.end();
     }
 
+    // Instant zero-latency Self Intro for Sashi (Priority 2)
     if (
       !screenshot &&
       questionType === "SELF_INTRO" &&
@@ -645,18 +689,17 @@ ROLE: ${candidateRole}
 CONTEXT:
 ${previousContext}
 
-FOLLOW-UP: ${isFollowUp ? "YES (Answer only the new specific point directly with clear, appropriate technical depth)" : "NO"}
+FOLLOW-UP: ${isFollowUp ? "YES (Answer only the new specific point directly)" : "NO"}
 
 QUESTION TYPE: ${questionType}
 
-INSTRUCTIONS:
 ${prompt}
 
-LIVE TRANSCRIPT QUESTION (May contain an older question at the top and a newer question at the bottom—ALWAYS prioritize the LATEST question at the bottom; if two distinct questions are asked, answer both cleanly):
+LIVE TRANSCRIPT QUESTION (Always prioritize the latest complete question at the bottom):
 "${effectiveQuestion}"
 ${
   screenshot
-    ? "\nATTACHED SCREENSHOT: Inspect the attached screenshot carefully (coding problem, MCQ, theory question, error, or architecture diagram) and answer directly using both the screenshot and the question above."
+    ? "\nATTACHED SCREENSHOT: Answer directly using both the screenshot and the question above."
     : ""
 }`.trim();
 
@@ -667,29 +710,13 @@ ${
             type: "image_url",
             image_url: {
               url: screenshot,
-              detail: "high",
+              detail: "auto",
             },
           },
         ]
       : userPromptText;
 
     const messages = [
-      {
-        role: "system",
-        content: `You are helping a candidate answer questions during a live technical interview.
-
-Your job is to produce the exact answer the candidate can speak aloud. Use simple, natural, everyday Indian English with complete, meaningful sentences and correct grammar. Sound like a real software professional answering an interviewer, not like an AI assistant, textbook, blog, or documentation.
-
-Answer the question directly. Use a clear definition when the interviewer asks for one. Explain how something works when asked. For comparisons, explain the meaningful differences in natural spoken sentences; do not force a table, headings, or a fixed number of points. Use first-person language naturally for the candidate's own work, not for every definition.
-
-Match the depth to the actual question and interview level. Be technically accurate, concise, and clear. Do not add unrelated production details, filler, repeated points, or generic conclusions. For coding questions, provide correct code when requested and explain the approach briefly in simple spoken English.
-
-Use the candidate profile as the only source of truth for personal and project experience. Do not invent tools, frameworks, clients, metrics, responsibilities, or incidents. If the candidate has not used a technology, distinguish general technical knowledge from personal experience.
-
-The question may come from live speech transcription. Silently correct obvious technical-term transcription errors using context. If multiple questions are present, answer the latest complete question; answer more than one only when the interviewer clearly asks multiple questions.
-
-Generate only the interview answer. Do not say 'Here is the answer', 'You can say', or mention that you are an AI.`.trim(),
-      },
       {
         role: "user",
         content: userContent,
@@ -698,30 +725,30 @@ Generate only the interview answer. Do not say 'Here is the answer', 'You can sa
 
     const maxTokensByType = {
       SELF_INTRO: 450,
-      CODING: 900,
+      CODING: 850,
       PROJECT: 450,
       SCENARIO: 450,
-      ARCHITECTURE: 550,
-      CONCEPT: 420,
-      SCREENSHOT: 900,
+      ARCHITECTURE: 520,
+      CONCEPT: 400,
+      SCREENSHOT: 850,
     };
 
-    // Give Sashi enough output space for ordered Oracle DBA commands,
-    // validation and rollback guidance without changing other candidates' limits.
     const sashiMaxTokensByType = {
-      CODING: 1200,
-      PROJECT: 1100,
-      SCENARIO: 1600,
-      ARCHITECTURE: 1500,
-      CONCEPT: 1200,
-      SCREENSHOT: 1600,
+      CODING: 900,
+      PROJECT: 700,
+      SCENARIO: 950,
+      ARCHITECTURE: 900,
+      CONCEPT: 650,
+      SCREENSHOT: 950,
     };
 
     const maxTokens = screenshot
-      ? (isSashi ? 1600 : 900)
+      ? isSashi
+        ? 950
+        : 850
       : isSashi && questionType !== "SELF_INTRO"
-        ? (sashiMaxTokensByType[questionType] || 1200)
-        : (maxTokensByType[questionType] || 420);
+      ? sashiMaxTokensByType[questionType] || 750
+      : maxTokensByType[questionType] || 400;
 
     const openaiResponse = await fetch(
       "https://api.openai.com/v1/chat/completions",
@@ -771,7 +798,7 @@ Generate only the interview answer. Do not say 'Here is the answer', 'You can sa
         if (firstToken) {
           firstToken = false;
           console.log(
-            `⚡ [ANSWER] ${questionType} FIRST TOKEN: ${Date.now() - startTime}ms`
+            `⚡ [ANSWER] ${candidateType} | ${questionType} FIRST TOKEN: ${Date.now() - startTime}ms`
           );
         }
 
@@ -802,7 +829,7 @@ Generate only the interview answer. Do not say 'Here is the answer', 'You can sa
     }
 
     console.log(
-      `✅ [ANSWER] ${questionType} DONE: ${Date.now() - startTime}ms`
+      `✅ [ANSWER] ${candidateType} | ${questionType} DONE: ${Date.now() - startTime}ms`
     );
 
     res.end();
