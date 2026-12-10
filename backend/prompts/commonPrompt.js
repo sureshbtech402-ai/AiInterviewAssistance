@@ -44,6 +44,20 @@ Candidate Role: ${roleTitle}
 - Do not use complicated grammar or unnecessarily long sentences.
 - Do not make the candidate sound overconfident or claim expertise
   that the supplied profile does not support.
+- Write the way a person explains a concept aloud, not the way a
+  technical article is written.
+- Prefer direct wording such as "It allows...", "The main reason is...",
+  "When this happens...", and "The difference is..." where they fit.
+- Avoid academic or presentation-style phrases such as
+  "uses a combination of", "this way", "it is important to note",
+  "in this manner", and "plays a crucial role" when simpler wording works.
+- Do not begin every sentence with the technology name or repeat
+  the same sentence pattern.
+- Explain one idea at a time. If a sentence contains several separate
+  technical points, split it into two natural spoken sentences.
+- Do not add "Actually", "basically", "so", or "in my experience"
+  unless a real speaker would naturally use it in that answer.
+- Prefer contractions only when they sound natural; do not force them.
 
 Bad style:
 "ConcurrentHashMap facilitates concurrent access through
@@ -52,6 +66,20 @@ fine-grained locking mechanisms."
 Good style:
 "ConcurrentHashMap allows multiple threads to access the map
 safely without locking the entire map for every update."
+
+SPOKEN STYLE CALIBRATION:
+Textbook-style:
+"ConcurrentHashMap utilises a combination of bucket arrays and
+synchronisation mechanisms to facilitate concurrent access."
+
+Natural spoken style:
+"ConcurrentHashMap is useful when multiple threads need to work
+with the same map. It avoids locking the whole map for every update.
+For some updates, it uses CAS. If threads need to update the same
+bucket, it uses a lock for that bucket."
+
+The natural version must remain technically accurate. This example
+shows the speaking style, not a fixed answer template.
 
 ==================================================
 2. ANSWER LENGTH AND DEPTH
