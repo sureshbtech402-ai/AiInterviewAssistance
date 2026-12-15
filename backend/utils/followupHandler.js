@@ -314,8 +314,8 @@ function countQuestionAnswerPairs(history = []) {
     return 0;
   }
 
-  let questions = 0;
-  let answers = 0;
+  let completedPairs = 0;
+  let hasUnansweredQuestion = false;
 
   for (const item of history) {
     if (!item) {
@@ -323,15 +323,19 @@ function countQuestionAnswerPairs(history = []) {
     }
 
     if (isInterviewerMessage(item)) {
-      questions++;
+      // One or more consecutive interviewer messages form
+      // a pending question until the candidate responds.
+      hasUnansweredQuestion = true;
+      continue;
     }
 
-    if (isCandidateMessage(item)) {
-      answers++;
+    if (isCandidateMessage(item) && hasUnansweredQuestion) {
+      completedPairs++;
+      hasUnansweredQuestion = false;
     }
   }
 
-  return Math.min(questions, answers);
+  return completedPairs;
 }
 
 // ==================================================

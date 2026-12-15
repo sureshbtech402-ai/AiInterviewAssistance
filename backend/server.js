@@ -11,8 +11,7 @@ import { createClient, LiveTranscriptionEvents } from "@deepgram/sdk";
 import { buildPrompt } from "./utils/promptBuilder.js";
 import { classifyQuestion } from "./utils/questionClassifier.js";
 import { SURESH_EXTRA_CONTEXT, SURESH_SELF_INTRO } from "./utils/sureshContext.js";
-import { SASHI_EXTRA_CONTEXT, SASHI_SELF_INTRO } from "./utils/sashiContext.js";
-import { ORACLE_DBA_INSTRUCTIONS } from "./utils/oracleDbaPrompt.js";
+import { AMRUTHA_EXTRA_CONTEXT, AMRUTHA_SELF_INTRO } from "./utils/amruthaContext.js";
 import process from "node:process";
 import {
   isFollowUpQuestion,
@@ -80,11 +79,6 @@ const TECH_KEYWORDS = [
   "COXB:2",
   "REQKEY:2",
   "Oracle:2",
-  "RMAN:2",
-  "Data Guard:2",
-  "RAC:2",
-  "ASM:2",
-  "AWR:2",
 ];
 
 app.get("/", (req, res) => {
@@ -425,7 +419,7 @@ Return ONLY valid JSON matching the schema.
 });
 
 // ============================================================
-// CANDIDATE IDENTITY & PRIORITY ISOLATION (SURESH FIRST)
+// CANDIDATE IDENTITY & PROFILE ISOLATION (SURESH + AMRUTHA)
 // ============================================================
 function normalizeCandidateName(name = "") {
   return String(name || "")
@@ -442,37 +436,21 @@ function getCandidateType(name = "") {
 
   const hasSuresh = nameParts.includes("suresh");
   const hasChinnamadula = nameParts.includes("chinnamadula");
-  const hasSasidhar =
-    nameParts.includes("sasidhar") || nameParts.includes("sashi");
-  const hasYalakara = nameParts.includes("yalakara");
+  const hasAmrutha = nameParts.includes("amrutha");
+  const hasAmruthaInitial = nameParts.includes("m");
 
   const isExactSuresh = hasSuresh && hasChinnamadula;
-  const isExactSashi = hasSasidhar && hasYalakara;
+  const isAmrutha = hasAmrutha && hasAmruthaInitial;
 
-  // Guard against mixed/contaminated profiles
-  if ((isExactSuresh || hasSuresh) && (isExactSashi || hasSasidhar)) {
+  // Guard against mixed or contaminated candidate profiles.
+  if ((isExactSuresh || hasSuresh) && hasAmrutha) {
     return "UNKNOWN";
   }
 
-  // Priority 1: Suresh Chinnamadula
-  if (isExactSuresh || hasSuresh) {
-    return "SURESH";
-  }
-
-  // Priority 2: Sasidhar Yalakara
-  if (isExactSashi || hasSasidhar) {
-    return "SASHI";
-  }
+  if (isExactSuresh || hasSuresh) return "SURESH";
+  if (isAmrutha || hasAmrutha) return "AMRUTHA";
 
   return "GENERIC";
-}
-
-function isSureshCandidate(name = "") {
-  return getCandidateType(name) === "SURESH";
-}
-
-function isSashiCandidate(name = "") {
-  return getCandidateType(name) === "SASHI";
 }
 
 // ============================================================
@@ -524,12 +502,12 @@ function buildInterviewProfile(profile = {}, includeDetailedContext = true) {
         "Candidate Guardrail (Suresh): 4.10 yrs Java Backend Dev at TCS (ING Bank INV/TER refactoring). Never claim Spring Data JPA, Hibernate, AWS, WebFlux, or Kafka for core transactions."
       );
     }
-  } else if (candidateType === "SASHI") {
+  } else if (candidateType === "AMRUTHA") {
     if (includeDetailedContext) {
-      parts.push("\n" + SASHI_EXTRA_CONTEXT);
+      parts.push("\n" + AMRUTHA_EXTRA_CONTEXT);
     } else {
       parts.push(
-        "Candidate Guardrail (Sasidhar): 4+ yrs Oracle DBA at TCS (Commonwealth Bank of Australia, Oracle 19c/12c, RAC, Data Guard, ASM, RMAN, OEM). Never claim Exadata or cloud DB migration ownership."
+        "Candidate Guardrail (Amrutha): 4.5+ yrs Automation Testing at TCS; Selenium WebDriver with Java, TestNG, REST Assured, Postman, SQL (Oracle/PLSQL), JIRA, Maven, Git and Jenkins. Mobiquity Pay is a digital-payments testing project. Do not claim application development or unsupported tools, frameworks, or metrics."
       );
     }
   }
@@ -580,6 +558,13 @@ app.post("/answer", async (req, res) => {
     return res.status(500).send("OPENAI_API_KEY missing");
   }
 
+  const upstreamAbortController = new AbortController();
+  res.on("close", () => {
+    if (!res.writableFinished) {
+      upstreamAbortController.abort();
+    }
+  });
+
   try {
     const startTime = Date.now();
     const safeHistory = Array.isArray(history) ? history : [];
@@ -594,8 +579,6 @@ app.post("/answer", async (req, res) => {
       : classifyQuestion(effectiveQuestion);
 
     const candidateType = getCandidateType(resumeProfile?.candidateName);
-    const isSuresh = candidateType === "SURESH";
-    const isSashi = candidateType === "SASHI";
 
     const recentHistory = getRecentConversationHistory(safeHistory, 3);
     const interviewContext = buildInterviewContext(recentHistory);
@@ -605,7 +588,6 @@ app.post("/answer", async (req, res) => {
       isFollowUpQuestion(effectiveQuestion) &&
       hasEnoughFollowUpContext(recentHistory);
 
-    // Load heavy project context only when the question actually needs deep project/scenario details
     const needsDeepProjectContext =
       Boolean(screenshot) ||
       isFollowUp ||
@@ -613,7 +595,7 @@ app.post("/answer", async (req, res) => {
       questionType === "SCENARIO" ||
       questionType === "ARCHITECTURE";
 
-    let prompt = screenshot
+    const systemPrompt = screenshot
       ? `Inspect the attached screenshot carefully along with the interviewer's question, if any.
 
 Answer as a candidate speaking directly to an interviewer in simple, natural Indian English.
@@ -634,12 +616,7 @@ Answer as a candidate speaking directly to an interviewer in simple, natural Ind
           candidateRole,
         });
 
-    // Apply Oracle DBA-specific rules strictly for Sasidhar Yalakara only
-    if (!isSuresh && isSashi && questionType !== "SELF_INTRO") {
-      prompt = `${prompt}\n\n${ORACLE_DBA_INSTRUCTIONS}`;
-    }
-
-    if (!prompt) {
+    if (!systemPrompt) {
       return res.status(400).send("Unable to build interview prompt");
     }
 
@@ -661,27 +638,20 @@ Answer as a candidate speaking directly to an interviewer in simple, natural Ind
       res.flushHeaders();
     }
 
-    // Instant zero-latency Self Intro for Suresh (Priority 1)
-    if (
-      !screenshot &&
-      questionType === "SELF_INTRO" &&
-      isSureshCandidate(resumeProfile?.candidateName)
-    ) {
-      res.write(SURESH_SELF_INTRO);
-      return res.end();
+    // Instant self-introduction for the two supported candidate profiles.
+    if (!screenshot && questionType === "SELF_INTRO") {
+      if (candidateType === "SURESH") {
+        res.write(SURESH_SELF_INTRO);
+        return res.end();
+      }
+
+      if (candidateType === "AMRUTHA") {
+        res.write(AMRUTHA_SELF_INTRO);
+        return res.end();
+      }
     }
 
-    // Instant zero-latency Self Intro for Sashi (Priority 2)
-    if (
-      !screenshot &&
-      questionType === "SELF_INTRO" &&
-      isSashiCandidate(resumeProfile?.candidateName)
-    ) {
-      res.write(SASHI_SELF_INTRO);
-      return res.end();
-    }
-
-    const userPromptText = `PROFILE:
+    const userContextText = `PROFILE:
 ${profileText}
 
 ROLE: ${candidateRole}
@@ -693,8 +663,6 @@ FOLLOW-UP: ${isFollowUp ? "YES (Answer only the new specific point directly)" : 
 
 QUESTION TYPE: ${questionType}
 
-${prompt}
-
 LIVE TRANSCRIPT QUESTION (Always prioritize the latest complete question at the bottom):
 "${effectiveQuestion}"
 ${
@@ -705,7 +673,7 @@ ${
 
     const userContent = screenshot
       ? [
-          { type: "text", text: userPromptText },
+          { type: "text", text: userContextText },
           {
             type: "image_url",
             image_url: {
@@ -714,9 +682,13 @@ ${
             },
           },
         ]
-      : userPromptText;
+      : userContextText;
 
     const messages = [
+      {
+        role: "system",
+        content: systemPrompt,
+      },
       {
         role: "user",
         content: userContent,
@@ -733,22 +705,7 @@ ${
       SCREENSHOT: 850,
     };
 
-    const sashiMaxTokensByType = {
-      CODING: 900,
-      PROJECT: 700,
-      SCENARIO: 950,
-      ARCHITECTURE: 900,
-      CONCEPT: 650,
-      SCREENSHOT: 950,
-    };
-
-    const maxTokens = screenshot
-      ? isSashi
-        ? 950
-        : 850
-      : isSashi && questionType !== "SELF_INTRO"
-      ? sashiMaxTokensByType[questionType] || 750
-      : maxTokensByType[questionType] || 400;
+    const maxTokens = maxTokensByType[questionType] || 400;
 
     const openaiResponse = await fetch(
       "https://api.openai.com/v1/chat/completions",
@@ -758,6 +715,7 @@ ${
           Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
           "Content-Type": "application/json",
         },
+        signal: upstreamAbortController.signal,
         body: JSON.stringify({
           model: ANSWER_MODEL,
           messages,
@@ -834,6 +792,9 @@ ${
 
     res.end();
   } catch (err) {
+    if (err?.name === "AbortError") {
+      return;
+    }
     console.error("[ANSWER] Stream Error:", err);
     if (!res.headersSent) {
       return res.status(500).send("Server Error");

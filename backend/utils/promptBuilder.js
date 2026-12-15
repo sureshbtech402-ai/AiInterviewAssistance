@@ -24,6 +24,43 @@ function normalizeQuestionType(questionType = "") {
     .replace(/[\s-]+/g, "_");
 }
 
+const SUPPORTED_QUESTION_TYPES = new Set([
+  "SELF_INTRO",
+  "CODING",
+  "PROJECT",
+  "SCENARIO",
+  "ARCHITECTURE",
+  "CONCEPT",
+]);
+
+// ==================================================
+// RESOLVE QUESTION TYPE
+// ==================================================
+
+function resolveQuestionType(question, suppliedType = "") {
+  const normalizedSuppliedType = normalizeQuestionType(suppliedType);
+
+  // The current interviewer's question is the primary source
+  // for prompt selection. The supplied type is a fallback only.
+  try {
+    const classifiedType = normalizeQuestionType(
+      classifyQuestion(question)
+    );
+
+    if (SUPPORTED_QUESTION_TYPES.has(classifiedType)) {
+      return classifiedType;
+    }
+  } catch  {
+    // Fall back to the supplied type if classification fails.
+  }
+
+  if (SUPPORTED_QUESTION_TYPES.has(normalizedSuppliedType)) {
+    return normalizedSuppliedType;
+  }
+
+  return "CONCEPT";
+}
+
 // ==================================================
 // BUILD INTERVIEW PROMPT
 // ==================================================
@@ -42,15 +79,10 @@ export function buildPrompt({
     return "";
   }
 
-  // Use the supplied type when available. Otherwise, classify
-  // the cleaned interviewer question.
-  const suppliedType = normalizeQuestionType(questionType);
-
-  const classifiedType = suppliedType
-    ? suppliedType
-    : normalizeQuestionType(classifyQuestion(cleanQuestion));
-
-  const resolvedType = classifiedType || "CONCEPT";
+  const resolvedType = resolveQuestionType(
+    cleanQuestion,
+    questionType
+  );
 
   const payload = {
     question: cleanQuestion,
@@ -62,7 +94,7 @@ export function buildPrompt({
   };
 
   // Keep each question type connected to its dedicated prompt.
-  // Unknown types continue to use the Concept Prompt as a safe fallback.
+  // Unknown or unavailable classifications safely use Concept Prompt.
   switch (resolvedType) {
     case "SELF_INTRO":
       return buildSelfIntroductionPrompt(payload);

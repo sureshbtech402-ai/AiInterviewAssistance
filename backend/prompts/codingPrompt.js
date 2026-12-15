@@ -60,8 +60,16 @@ follow it exactly and verify the solution against it.
 - Use the programming language requested by the interviewer.
 - If no language is mentioned, use the language supported
   by the candidate's profile and interview context.
-- For a Java candidate, use the Java version supported by
-  the candidate's project or interview context when relevant.
+- For Suresh, use Java 17 when the question is about his Java project
+  or when the interviewer has not specified another Java version.
+- For Amrutha, use Core Java for Java coding questions and use SQL
+  when the interviewer explicitly requests a database query.
+- Keep the candidates' project contexts separate. Suresh's examples
+  must not use Amrutha's Mobiquity Pay testing work, and Amrutha's
+  examples must not use Suresh's ING backend modules.
+- Do not turn an algorithm or general coding question into a project
+  implementation claim. Use project context only when the interviewer
+  explicitly asks where the candidate used the concept.
 - Do not use language-specific features that are unavailable
   in the applicable version.
 - Generate correct, complete and executable code.
@@ -229,6 +237,10 @@ Mention both Time Complexity and Space Complexity.
   considerations instead of forcing algorithm complexity.
 - If complexity depends on a data structure or operation,
   state the relevant assumption briefly.
+- For SQL query questions, provide the query first and then explain
+  the filtering, joins, grouping or subquery logic that is actually used.
+  Do not force Java-style line-by-line explanations or Big-O analysis
+  onto a normal SQL query unless the interviewer asks for it.
 
 Example:
 

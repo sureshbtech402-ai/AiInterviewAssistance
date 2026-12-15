@@ -304,8 +304,11 @@ using simple English and complete meaningful sentences.
 Check that the answer:
 - Directly answers the interviewer's question.
 - Uses only supported project and experience details.
-- If asked where or how a technology was used, verifies that the
-  supplied context explicitly confirms the usage before claiming it.
+- If asked where or how a technology was used, check the evidence level.
+  Require explicit project-context support for specialised tools, integrations,
+  architecture and production implementations. For everyday language features
+  and standard collections, follow the calibrated evidence rule in section 1.
+  Do not invent a named module, business flow or outcome.
 - Does not invent caching, customer data, integrations, performance gains
   or any other project implementation detail.
 - Clearly labels hypothetical examples and never presents them as
