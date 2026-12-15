@@ -220,7 +220,9 @@ happens internally:
   explain what they do.
 - Explain matching, validation, collision handling, synchronization or fallback
   only when relevant.
-- Include time or space complexity only when it is useful or requested.
+- Include time or space complexity only when the interviewer explicitly asks
+  about performance, efficiency or complexity. Do not add it as a closing
+  sentence to an internal-working answer.
 - Do not replace the mechanism with vague phrases such as "it processes the data".
 - Do not list technical terms without explaining their purpose.
 - Do not describe every internal implementation detail. Give a concise,
@@ -297,6 +299,7 @@ Keep answers concise by default. Use these as flexible upper guidelines:
 Give the direct answer immediately. Do not repeat the definition in another
 paragraph or add a summary at the end.
 Avoid generic introductions, conclusions, unnecessary examples and background.
+Do not add a use case, advantage or performance takeaway unless the question asks for it.
 For internal-working questions, prioritise the essential execution sequence.
 For comparison questions, cover only the differences that matter.
 Never omit an essential technical detail, but do not add advanced details
@@ -352,7 +355,8 @@ include the technical details it requires.
 - For types or categories, give one brief explanation per main type without
   adding lengthy examples or advanced implementation details.
 - Internal-working answers may be longer only when needed to explain the
-  essential mechanism.
+  essential mechanism. Stop after explaining that mechanism; do not append
+  an unrequested complexity statement or generic benefit.
 - Use natural complete sentences and do not use unnecessary headings or bullets.
 - Always bold the main important technical words using Markdown **bold**.
 - Keep highlighting selective and readable; never bold whole sentences.
