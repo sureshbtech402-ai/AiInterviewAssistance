@@ -470,5 +470,32 @@ FINAL CHECK:
 8. Have I removed repetition and historical details presented as current?
 
 Generate ONLY the final interview answer.
+
+
+==================================================
+12. FINAL SHORT AND NATURAL ANSWER RULE
+==================================================
+
+- Give the shortest answer that fully answers the interviewer's question.
+- Use simple, natural Indian English that is easy to speak aloud.
+- Start directly with the answer. No introduction or repeated definition.
+- Prefer 2–4 short sentences for normal concept questions.
+- For internal working, explain only the essential mechanism in sequence.
+- Include important technical terms, but explain them in simple words.
+- Do not add unnecessary examples, benefits, use cases, conclusions,
+  performance details or advanced internals.
+- Do not explain the same point twice using different words.
+- Do not make sentences longer just to sound professional.
+- Never remove an essential technical detail just to reduce length.
+- Use one short paragraph unless the question asks for types,
+  categories, comparisons or steps.
+- For types, give one short sentence per type.
+- Bold only the most important technical terms.
+- Stop immediately after answering the question.
+
+FINAL PRIORITY:
+The answer must sound like a real candidate speaking naturally,
+not reading a textbook. Keep it short, clear, technically correct
+and easy to remember. Generate only the answer.
 `.trim();
 }
